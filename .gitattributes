@@ -1,0 +1,6 @@
+# GitHub Linguist configuration for Ruyah
+*.ts linguist-language=TypeScript
+*.tsx linguist-language=TypeScript
+assets/quran/** linguist-vendored
+docs/evaluation/benchmark-latest.json linguist-generated
+pnpm-lock.yaml linguist-generated
