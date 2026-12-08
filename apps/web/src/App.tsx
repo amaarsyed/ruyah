@@ -1,77 +1,139 @@
-import { Canvas } from "@react-three/fiber";
-import { createXRStore, XR } from "@react-three/xr";
-import { useEffect, useMemo, useState } from "react";
-import * as THREE from "three";
+import { XrScene } from "@ruyah/spatial";
+import { createXRStore } from "@react-three/xr";
+import { useEffect } from "react";
+import { AccessibilityLiveRegion } from "./components/AccessibilityLiveRegion";
+import { DesktopPresentationView } from "./components/DesktopPresentationView";
+import { DeveloperInspector } from "./components/DeveloperInspector";
+import { OnboardingFlow } from "./components/OnboardingFlow";
+import { useRuyahStore } from "./store/useRuyahStore";
+import "./styles/ruyah.css";
 
 const xrStore = createXRStore();
-const SAMPLE_WORDS = ["بِسْمِ", "ٱللَّهِ", "ٱلرَّحْمَـٰنِ", "ٱلرَّحِيمِ"];
 
-function ArabicCanvasPlane({ activeWordIndex }: { readonly activeWordIndex: number }) {
-  const [fontReady, setFontReady] = useState(false);
-
-  useEffect(() => {
-    void document.fonts.load('400 72px "Amiri Quran"').then(() => setFontReady(true));
-  }, []);
-
-  const texture = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1600;
-    canvas.height = 512;
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.fillStyle = "rgba(18, 20, 24, 0.78)";
-      ctx.beginPath();
-      ctx.roundRect(24, 24, canvas.width - 48, canvas.height - 48, 36);
-      ctx.fill();
-      ctx.direction = "rtl";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = '400 84px "Amiri Quran", serif';
-      const fullLine = SAMPLE_WORDS.join(" ");
-      ctx.fillStyle = "#F5F1E8";
-      ctx.fillText(fullLine, canvas.width / 2, 210);
-      const totalWidth = ctx.measureText(fullLine).width;
-      const before = SAMPLE_WORDS.slice(0, activeWordIndex).join(" ");
-      const beforeWidth = ctx.measureText(before ? `${before} ` : "").width;
-      const word = SAMPLE_WORDS[activeWordIndex] ?? "";
-      const wordWidth = ctx.measureText(word).width;
-      const wordCenterX = canvas.width / 2 + totalWidth / 2 - beforeWidth - wordWidth / 2;
-      ctx.fillStyle = "#4EC99A";
-      ctx.fillText(word, wordCenterX, 210);
-    }
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.needsUpdate = true;
-    return tex;
-  }, [activeWordIndex, fontReady]);
-
-  useEffect(() => () => texture.dispose(), [texture]);
-
-  return (
-    <mesh position={[0, 1.35, -1.75]}>
-      <planeGeometry args={[1.1, 0.352]} />
-      <meshBasicMaterial map={texture} transparent toneMapped={false} />
-    </mesh>
-  );
-}
+const MODE_ORDER = ["ambient", "follow-along", "translation"] as const;
 
 export function App() {
-  const [activeWord, setActiveWord] = useState(0);
+  const {
+    surface,
+    comfort,
+    enableSanctuary,
+    recenterNonce,
+    loadingProgress,
+    presentation,
+    bootstrapQuran,
+    startSession,
+    pauseSession,
+    resumeSession,
+    triggerRecenter,
+    setMode,
+    exitSession,
+    setInspectorOpen,
+    recordXrFrameSample,
+  } = useRuyahStore();
+
+  useEffect(() => {
+    void bootstrapQuran();
+  }, [bootstrapQuran]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.shiftKey && (e.key === "D" || e.key === "d")) {
+        setInspectorOpen(!useRuyahStore.getState().inspectorOpen);
+      } else if (surface !== "onboarding" && (e.key === "r" || e.key === "R")) {
+        triggerRecenter();
+      } else if (surface !== "onboarding" && (e.key === "m" || e.key === "M")) {
+        const cur = useRuyahStore.getState().presentation.mode;
+        const next = MODE_ORDER[(MODE_ORDER.indexOf(cur) + 1) % MODE_ORDER.length]!;
+        setMode(next);
+      } else if (surface !== "onboarding" && e.key === "Escape") {
+        void exitSession();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [surface, triggerRecenter, setMode, exitSession, setInspectorOpen]);
+
+  const handleEnterXr = async (kind: "ar" | "vr") => {
+    await startSession("spatial-xr");
+    try {
+      if (kind === "ar") {
+        await xrStore.enterAR();
+      } else {
+        await xrStore.enterVR();
+      }
+    } catch {
+      // Desktop browsers without WebXR hardware remain gracefully in the 3D spatial preview
+    }
+  };
+
   return (
     <div style={{ width: "100%", height: "100%", position: "relative" }}>
-      <div style={{ position: "absolute", top: 20, left: 20, zIndex: 10, display: "flex", gap: 12 }}>
-        <button type="button" onClick={() => void xrStore.enterAR()}>Enter Passthrough (AR)</button>
-        <button type="button" onClick={() => void xrStore.enterVR()}>Enter VR</button>
-        <button type="button" onClick={() => setActiveWord((w) => (w + 1) % SAMPLE_WORDS.length)}>
-          Step Word ({activeWord + 1}/{SAMPLE_WORDS.length})
-        </button>
-      </div>
-      <Canvas camera={{ position: [0, 1.5, 0], fov: 60 }}>
-        <XR store={xrStore}>
-          <ambientLight intensity={0.8} />
-          <ArabicCanvasPlane activeWordIndex={activeWord} />
-        </XR>
-      </Canvas>
+      <AccessibilityLiveRegion presentation={presentation} />
+
+      {surface === "onboarding" && (
+        <OnboardingFlow
+          onEnterXr={handleEnterXr}
+          onEnterDesktop={() => startSession("desktop")}
+        />
+      )}
+
+      {surface === "spatial-xr" && (
+        <XrScene
+          xrStore={xrStore}
+          presentation={presentation}
+          comfort={comfort}
+          recenterNonce={recenterNonce}
+          enableSanctuary={enableSanctuary}
+          onFrameSample={recordXrFrameSample}
+        />
+      )}
+
+      <DeveloperInspector />
+
+      {surface === "desktop" && (
+        <DesktopPresentationView
+          presentation={presentation}
+          reducedMotion={comfort.reducedMotion}
+        />
+      )}
+
+      {loadingProgress && (
+        <div className="progress-overlay">
+          Loading {loadingProgress.stage}: {Math.round(loadingProgress.fraction * 100)}%
+          {loadingProgress.fromCache ? " (offline cache)" : ""}
+        </div>
+      )}
+
+      {surface !== "onboarding" && (
+        <nav className="session-chrome" aria-label="Session controls">
+          <button type="button" className="chrome-btn" onClick={triggerRecenter}>
+            Recenter
+          </button>
+          <button
+            type="button"
+            className="chrome-btn"
+            onClick={() => {
+              const next =
+                MODE_ORDER[(MODE_ORDER.indexOf(presentation.mode) + 1) % MODE_ORDER.length]!;
+              setMode(next);
+            }}
+          >
+            Mode: {presentation.mode}
+          </button>
+          {presentation.runtimeState === "PAUSED" ? (
+            <button type="button" className="chrome-btn" onClick={resumeSession}>
+              Resume
+            </button>
+          ) : (
+            <button type="button" className="chrome-btn" onClick={pauseSession}>
+              Pause
+            </button>
+          )}
+          <button type="button" className="chrome-btn" onClick={() => void exitSession()}>
+            Exit
+          </button>
+        </nav>
+      )}
     </div>
   );
 }

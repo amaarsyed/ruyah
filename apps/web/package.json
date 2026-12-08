@@ -4,12 +4,22 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node ../../scripts/sync-web-assets.ts",
     "dev": "vite --host --port 8081",
+    "prebuild": "node ../../scripts/sync-web-assets.ts",
     "build": "vite build",
     "preview": "vite preview --host --port 8081",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@ruyah/audio": "workspace:*",
+    "@ruyah/design-system": "workspace:*",
+    "@ruyah/protocol": "workspace:*",
+    "@ruyah/quran": "workspace:*",
+    "@ruyah/recognition": "workspace:*",
+    "@ruyah/runtime": "workspace:*",
+    "@ruyah/spatial": "workspace:*",
+    "@ruyah/telemetry": "workspace:*",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
     "@react-three/xr": "6.6.32",
