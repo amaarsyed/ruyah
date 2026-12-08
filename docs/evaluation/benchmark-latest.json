@@ -1,0 +1,324 @@
+{
+  "generatedAt": "2026-12-08T16:39:20.419Z",
+  "executionMode": "deterministic-recorded-events",
+  "scenariosTotal": 14,
+  "scenariosPassed": 14,
+  "ayahAccuracyPct": 100,
+  "wordAlignmentAccuracyPct": 100,
+  "totalFalseVerseTransitions": 0,
+  "totalCanonicalMappingErrors": 0,
+  "aggregateProcessingLatency": {
+    "count": 186,
+    "p50Ms": 0,
+    "p95Ms": 0.001,
+    "p99Ms": 0.007,
+    "maxMs": 0.027
+  },
+  "heapDeltaMb": 0.77,
+  "targets": {
+    "p95TrackingLatencyMs": 2000,
+    "canonicalMappingErrors": 0,
+    "falseVerseTransitions": 0,
+    "cloudInferenceRequests": 0
+  },
+  "hardwareValidationStatus": {
+    "metaQuestStandalone": "Pending physical Meta Quest headset benchmark run (see docs/QUEST_TESTING.md)",
+    "metaQuestCompanionFallback": "WS v1 transport + reconnect verified in Node integration test; pending physical Quest LAN session capture"
+  },
+  "scenarios": [
+    {
+      "id": "01-single-ayah",
+      "name": "Single ayah recognition (Al-Fatiha 1:1)",
+      "category": "core",
+      "passed": true,
+      "ayahMatched": true,
+      "wordMatched": true,
+      "falseVerseTransitions": 0,
+      "canonicalMappingErrors": 0,
+      "rejectedEvents": 0,
+      "timeToInitialLockMs": 320,
+      "processingLatency": {
+        "count": 11,
+        "p50Ms": 0,
+        "p95Ms": 0.027,
+        "p99Ms": 0.027,
+        "maxMs": 0.027
+      },
+      "finalState": "TRACKING",
+      "failureReasons": []
+    },
+    {
+      "id": "02-continuous-surah",
+      "name": "Continuous surah recognition (Al-Ikhlas 112:1–4)",
+      "category": "core",
+      "passed": true,
+      "ayahMatched": true,
+      "wordMatched": true,
+      "falseVerseTransitions": 0,
+      "canonicalMappingErrors": 0,
+      "rejectedEvents": 0,
+      "timeToInitialLockMs": 0,
+      "processingLatency": {
+        "count": 25,
+        "p50Ms": 0,
+        "p95Ms": 0.002,
+        "p99Ms": 0.007,
+        "maxMs": 0.007
+      },
+      "finalState": "TRACKING",
+      "failureReasons": []
+    },
+    {
+      "id": "03-reciter-variance",
+      "name": "Reciter acoustic variance (moderate confidence profile)",
+      "category": "reciters",
+      "passed": true,
+      "ayahMatched": true,
+      "wordMatched": true,
+      "falseVerseTransitions": 0,
+      "canonicalMappingErrors": 0,
+      "rejectedEvents": 0,
+      "timeToInitialLockMs": 420,
+      "processingLatency": {
+        "count": 14,
+        "p50Ms": 0,
+        "p95Ms": 0.001,
+        "p99Ms": 0.001,
+        "maxMs": 0.001
+      },
+      "finalState": "TRACKING",
+      "failureReasons": []
+    },
+    {
+      "id": "04-fast-recitation-speed",
+      "name": "Fast recitation speed (Hadr cadence)",
+      "category": "speed",
+      "passed": true,
+      "ayahMatched": true,
+      "wordMatched": true,
+      "falseVerseTransitions": 0,
+      "canonicalMappingErrors": 0,
+      "rejectedEvents": 0,
+      "timeToInitialLockMs": 0,
+      "processingLatency": {
+        "count": 16,
+        "p50Ms": 0,
+        "p95Ms": 0.001,
+        "p99Ms": 0.001,
+        "maxMs": 0.001
+      },
+      "finalState": "TRACKING",
+      "failureReasons": []
+    },
+    {
+      "id": "05-mid-surah-entry",
+      "name": "Mid-surah entry (Al-Baqarah 2:255)",
+      "category": "navigation",
+      "passed": true,
+      "ayahMatched": true,
+      "wordMatched": true,
+      "falseVerseTransitions": 0,
+      "canonicalMappingErrors": 0,
+      "rejectedEvents": 0,
+      "timeToInitialLockMs": 450,
+      "processingLatency": {
+        "count": 8,
+        "p50Ms": 0,
+        "p95Ms": 0.001,
+        "p99Ms": 0.001,
+        "maxMs": 0.001
+      },
+      "finalState": "TRACKING",
+      "failureReasons": []
+    },
+    {
+      "id": "06-repeated-words-ayahs",
+      "name": "Repeated words and repeated ayahs",
+      "category": "reconciliation",
+      "passed": true,
+      "ayahMatched": true,
+      "wordMatched": true,
+      "falseVerseTransitions": 0,
+      "canonicalMappingErrors": 0,
+      "rejectedEvents": 0,
+      "timeToInitialLockMs": 0,
+      "processingLatency": {
+        "count": 20,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 0.001,
+        "maxMs": 0.001
+      },
+      "finalState": "TRACKING",
+      "failureReasons": []
+    },
+    {
+      "id": "07-silence-hold",
+      "name": "Extended silence holds last verified ayah",
+      "category": "resilience",
+      "passed": true,
+      "ayahMatched": true,
+      "wordMatched": true,
+      "falseVerseTransitions": 0,
+      "canonicalMappingErrors": 0,
+      "rejectedEvents": 0,
+      "timeToInitialLockMs": 0,
+      "processingLatency": {
+        "count": 8,
+        "p50Ms": 0,
+        "p95Ms": 0.001,
+        "p99Ms": 0.001,
+        "maxMs": 0.001
+      },
+      "finalState": "UNCERTAIN",
+      "failureReasons": []
+    },
+    {
+      "id": "08-background-noise",
+      "name": "Background noise / ambiguous bursts do not corrupt display",
+      "category": "resilience",
+      "passed": true,
+      "ayahMatched": true,
+      "wordMatched": true,
+      "falseVerseTransitions": 0,
+      "canonicalMappingErrors": 0,
+      "rejectedEvents": 0,
+      "timeToInitialLockMs": 0,
+      "processingLatency": {
+        "count": 12,
+        "p50Ms": 0,
+        "p95Ms": 0.001,
+        "p99Ms": 0.001,
+        "maxMs": 0.001
+      },
+      "finalState": "TRACKING",
+      "failureReasons": []
+    },
+    {
+      "id": "09-mic-interruption",
+      "name": "Temporary microphone interruption and clean recovery",
+      "category": "recovery",
+      "passed": true,
+      "ayahMatched": true,
+      "wordMatched": true,
+      "falseVerseTransitions": 0,
+      "canonicalMappingErrors": 0,
+      "rejectedEvents": 0,
+      "timeToInitialLockMs": 0,
+      "processingLatency": {
+        "count": 11,
+        "p50Ms": 0,
+        "p95Ms": 0.001,
+        "p99Ms": 0.001,
+        "maxMs": 0.001
+      },
+      "finalState": "TRACKING",
+      "failureReasons": []
+    },
+    {
+      "id": "10-transport-disconnect",
+      "name": "Companion WebSocket disconnect and recovery",
+      "category": "recovery",
+      "passed": true,
+      "ayahMatched": true,
+      "wordMatched": true,
+      "falseVerseTransitions": 0,
+      "canonicalMappingErrors": 0,
+      "rejectedEvents": 0,
+      "timeToInitialLockMs": 0,
+      "processingLatency": {
+        "count": 11,
+        "p50Ms": 0,
+        "p95Ms": 0.001,
+        "p99Ms": 0.001,
+        "maxMs": 0.001
+      },
+      "finalState": "TRACKING",
+      "failureReasons": []
+    },
+    {
+      "id": "11-out-of-order-stale",
+      "name": "Out-of-order sequences and stale timestamps rejected",
+      "category": "reconciliation",
+      "passed": true,
+      "ayahMatched": true,
+      "wordMatched": true,
+      "falseVerseTransitions": 0,
+      "canonicalMappingErrors": 0,
+      "rejectedEvents": 2,
+      "timeToInitialLockMs": 0,
+      "processingLatency": {
+        "count": 12,
+        "p50Ms": 0,
+        "p95Ms": 0.001,
+        "p99Ms": 0.001,
+        "maxMs": 0.001
+      },
+      "finalState": "TRACKING",
+      "failureReasons": []
+    },
+    {
+      "id": "12-spurious-jump-rejection",
+      "name": "Spurious distant-surah predictions never flash incorrect Qur'an text",
+      "category": "safety",
+      "passed": true,
+      "ayahMatched": true,
+      "wordMatched": true,
+      "falseVerseTransitions": 0,
+      "canonicalMappingErrors": 0,
+      "rejectedEvents": 0,
+      "timeToInitialLockMs": 0,
+      "processingLatency": {
+        "count": 12,
+        "p50Ms": 0,
+        "p95Ms": 0.001,
+        "p99Ms": 0.001,
+        "maxMs": 0.001
+      },
+      "finalState": "TRACKING",
+      "failureReasons": []
+    },
+    {
+      "id": "13-long-ayah-282",
+      "name": "Longest ayah in Qur'an (Al-Baqarah 2:282)",
+      "category": "typography-runtime",
+      "passed": true,
+      "ayahMatched": true,
+      "wordMatched": true,
+      "falseVerseTransitions": 0,
+      "canonicalMappingErrors": 0,
+      "rejectedEvents": 0,
+      "timeToInitialLockMs": 0,
+      "processingLatency": {
+        "count": 13,
+        "p50Ms": 0,
+        "p95Ms": 0.001,
+        "p99Ms": 0.001,
+        "maxMs": 0.001
+      },
+      "finalState": "TRACKING",
+      "failureReasons": []
+    },
+    {
+      "id": "14-surah-transition-8-to-9",
+      "name": "Surah transition 8:75 → 9:1 (no Bismillah header)",
+      "category": "navigation",
+      "passed": true,
+      "ayahMatched": true,
+      "wordMatched": true,
+      "falseVerseTransitions": 0,
+      "canonicalMappingErrors": 0,
+      "rejectedEvents": 0,
+      "timeToInitialLockMs": 0,
+      "processingLatency": {
+        "count": 13,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 0,
+        "maxMs": 0
+      },
+      "finalState": "TRACKING",
+      "failureReasons": []
+    }
+  ]
+}

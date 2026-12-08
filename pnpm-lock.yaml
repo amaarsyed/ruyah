@@ -145,6 +145,24 @@ importers:
         specifier: workspace:*
         version: link:../protocol
 
+  packages/evaluation:
+    dependencies:
+      '@ruyah/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@ruyah/quran':
+        specifier: workspace:*
+        version: link:../quran
+      '@ruyah/recognition':
+        specifier: workspace:*
+        version: link:../recognition
+      '@ruyah/runtime':
+        specifier: workspace:*
+        version: link:../runtime
+      '@ruyah/telemetry':
+        specifier: workspace:*
+        version: link:../telemetry
+
   packages/protocol: {}
 
   packages/quran:
