@@ -1,7 +1,13 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// HTTPS + COOP/COEP headers enable WebXR (Meta Quest Browser), AudioWorklet,
+// and multi-threaded ONNX WASM / SharedArrayBuffer with automatic graceful fallback.
 export default defineConfig({
   plugins: [react(), basicSsl()],
   server: {
@@ -20,6 +26,22 @@ export default defineConfig({
       "Cross-Origin-Embedder-Policy": "require-corp",
     },
   },
-  worker: { format: "es" },
-  optimizeDeps: { exclude: ["onnxruntime-web"] },
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, "index.html"),
+        sw: path.resolve(__dirname, "src/sw.ts"),
+      },
+      output: {
+        entryFileNames: (chunkInfo) =>
+          chunkInfo.name === "sw" ? "sw.js" : "assets/[name]-[hash].js",
+      },
+    },
+  },
+  worker: {
+    format: "es",
+  },
+  optimizeDeps: {
+    exclude: ["onnxruntime-web"],
+  },
 });

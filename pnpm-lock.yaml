@@ -81,6 +81,30 @@ importers:
       '@react-three/xr':
         specifier: 6.6.32
         version: 6.6.32(@react-three/fiber@9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      '@ruyah/audio':
+        specifier: workspace:*
+        version: link:../../packages/audio
+      '@ruyah/design-system':
+        specifier: workspace:*
+        version: link:../../packages/design-system
+      '@ruyah/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@ruyah/quran':
+        specifier: workspace:*
+        version: link:../../packages/quran
+      '@ruyah/recognition':
+        specifier: workspace:*
+        version: link:../../packages/recognition
+      '@ruyah/runtime':
+        specifier: workspace:*
+        version: link:../../packages/runtime
+      '@ruyah/spatial':
+        specifier: workspace:*
+        version: link:../../packages/spatial
+      '@ruyah/telemetry':
+        specifier: workspace:*
+        version: link:../../packages/telemetry
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -183,6 +207,12 @@ importers:
       '@types/three':
         specifier: 0.187.0
         version: 0.187.0
+
+  packages/telemetry:
+    dependencies:
+      '@ruyah/protocol':
+        specifier: workspace:*
+        version: link:../protocol
 
 packages:
 
