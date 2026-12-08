@@ -1,0 +1,1032 @@
+{
+  "version": "1.0.0",
+  "source": "https://api.quran.com/api/v4/chapters",
+  "surahs": [
+    {
+      "id": 1,
+      "nameArabic": "الفاتحة",
+      "nameTransliteration": "Al-Fatihah",
+      "nameEnglish": "The Opener",
+      "revelationPlace": "makkah",
+      "ayahCount": 7,
+      "bismillahPre": false
+    },
+    {
+      "id": 2,
+      "nameArabic": "البقرة",
+      "nameTransliteration": "Al-Baqarah",
+      "nameEnglish": "The Cow",
+      "revelationPlace": "madinah",
+      "ayahCount": 286,
+      "bismillahPre": true
+    },
+    {
+      "id": 3,
+      "nameArabic": "آل عمران",
+      "nameTransliteration": "Ali 'Imran",
+      "nameEnglish": "Family of Imran",
+      "revelationPlace": "madinah",
+      "ayahCount": 200,
+      "bismillahPre": true
+    },
+    {
+      "id": 4,
+      "nameArabic": "النساء",
+      "nameTransliteration": "An-Nisa",
+      "nameEnglish": "The Women",
+      "revelationPlace": "madinah",
+      "ayahCount": 176,
+      "bismillahPre": true
+    },
+    {
+      "id": 5,
+      "nameArabic": "المائدة",
+      "nameTransliteration": "Al-Ma'idah",
+      "nameEnglish": "The Table Spread",
+      "revelationPlace": "madinah",
+      "ayahCount": 120,
+      "bismillahPre": true
+    },
+    {
+      "id": 6,
+      "nameArabic": "الأنعام",
+      "nameTransliteration": "Al-An'am",
+      "nameEnglish": "The Cattle",
+      "revelationPlace": "makkah",
+      "ayahCount": 165,
+      "bismillahPre": true
+    },
+    {
+      "id": 7,
+      "nameArabic": "الأعراف",
+      "nameTransliteration": "Al-A'raf",
+      "nameEnglish": "The Heights",
+      "revelationPlace": "makkah",
+      "ayahCount": 206,
+      "bismillahPre": true
+    },
+    {
+      "id": 8,
+      "nameArabic": "الأنفال",
+      "nameTransliteration": "Al-Anfal",
+      "nameEnglish": "The Spoils of War",
+      "revelationPlace": "madinah",
+      "ayahCount": 75,
+      "bismillahPre": true
+    },
+    {
+      "id": 9,
+      "nameArabic": "التوبة",
+      "nameTransliteration": "At-Tawbah",
+      "nameEnglish": "The Repentance",
+      "revelationPlace": "madinah",
+      "ayahCount": 129,
+      "bismillahPre": false
+    },
+    {
+      "id": 10,
+      "nameArabic": "يونس",
+      "nameTransliteration": "Yunus",
+      "nameEnglish": "Jonah",
+      "revelationPlace": "makkah",
+      "ayahCount": 109,
+      "bismillahPre": true
+    },
+    {
+      "id": 11,
+      "nameArabic": "هود",
+      "nameTransliteration": "Hud",
+      "nameEnglish": "Hud",
+      "revelationPlace": "makkah",
+      "ayahCount": 123,
+      "bismillahPre": true
+    },
+    {
+      "id": 12,
+      "nameArabic": "يوسف",
+      "nameTransliteration": "Yusuf",
+      "nameEnglish": "Joseph",
+      "revelationPlace": "makkah",
+      "ayahCount": 111,
+      "bismillahPre": true
+    },
+    {
+      "id": 13,
+      "nameArabic": "الرعد",
+      "nameTransliteration": "Ar-Ra'd",
+      "nameEnglish": "The Thunder",
+      "revelationPlace": "madinah",
+      "ayahCount": 43,
+      "bismillahPre": true
+    },
+    {
+      "id": 14,
+      "nameArabic": "ابراهيم",
+      "nameTransliteration": "Ibrahim",
+      "nameEnglish": "Abraham",
+      "revelationPlace": "makkah",
+      "ayahCount": 52,
+      "bismillahPre": true
+    },
+    {
+      "id": 15,
+      "nameArabic": "الحجر",
+      "nameTransliteration": "Al-Hijr",
+      "nameEnglish": "The Rocky Tract",
+      "revelationPlace": "makkah",
+      "ayahCount": 99,
+      "bismillahPre": true
+    },
+    {
+      "id": 16,
+      "nameArabic": "النحل",
+      "nameTransliteration": "An-Nahl",
+      "nameEnglish": "The Bee",
+      "revelationPlace": "makkah",
+      "ayahCount": 128,
+      "bismillahPre": true
+    },
+    {
+      "id": 17,
+      "nameArabic": "الإسراء",
+      "nameTransliteration": "Al-Isra",
+      "nameEnglish": "The Night Journey",
+      "revelationPlace": "makkah",
+      "ayahCount": 111,
+      "bismillahPre": true
+    },
+    {
+      "id": 18,
+      "nameArabic": "الكهف",
+      "nameTransliteration": "Al-Kahf",
+      "nameEnglish": "The Cave",
+      "revelationPlace": "makkah",
+      "ayahCount": 110,
+      "bismillahPre": true
+    },
+    {
+      "id": 19,
+      "nameArabic": "مريم",
+      "nameTransliteration": "Maryam",
+      "nameEnglish": "Mary",
+      "revelationPlace": "makkah",
+      "ayahCount": 98,
+      "bismillahPre": true
+    },
+    {
+      "id": 20,
+      "nameArabic": "طه",
+      "nameTransliteration": "Taha",
+      "nameEnglish": "Ta-Ha",
+      "revelationPlace": "makkah",
+      "ayahCount": 135,
+      "bismillahPre": true
+    },
+    {
+      "id": 21,
+      "nameArabic": "الأنبياء",
+      "nameTransliteration": "Al-Anbya",
+      "nameEnglish": "The Prophets",
+      "revelationPlace": "makkah",
+      "ayahCount": 112,
+      "bismillahPre": true
+    },
+    {
+      "id": 22,
+      "nameArabic": "الحج",
+      "nameTransliteration": "Al-Hajj",
+      "nameEnglish": "The Pilgrimage",
+      "revelationPlace": "madinah",
+      "ayahCount": 78,
+      "bismillahPre": true
+    },
+    {
+      "id": 23,
+      "nameArabic": "المؤمنون",
+      "nameTransliteration": "Al-Mu'minun",
+      "nameEnglish": "The Believers",
+      "revelationPlace": "makkah",
+      "ayahCount": 118,
+      "bismillahPre": true
+    },
+    {
+      "id": 24,
+      "nameArabic": "النور",
+      "nameTransliteration": "An-Nur",
+      "nameEnglish": "The Light",
+      "revelationPlace": "madinah",
+      "ayahCount": 64,
+      "bismillahPre": true
+    },
+    {
+      "id": 25,
+      "nameArabic": "الفرقان",
+      "nameTransliteration": "Al-Furqan",
+      "nameEnglish": "The Criterion",
+      "revelationPlace": "makkah",
+      "ayahCount": 77,
+      "bismillahPre": true
+    },
+    {
+      "id": 26,
+      "nameArabic": "الشعراء",
+      "nameTransliteration": "Ash-Shu'ara",
+      "nameEnglish": "The Poets",
+      "revelationPlace": "makkah",
+      "ayahCount": 227,
+      "bismillahPre": true
+    },
+    {
+      "id": 27,
+      "nameArabic": "النمل",
+      "nameTransliteration": "An-Naml",
+      "nameEnglish": "The Ant",
+      "revelationPlace": "makkah",
+      "ayahCount": 93,
+      "bismillahPre": true
+    },
+    {
+      "id": 28,
+      "nameArabic": "القصص",
+      "nameTransliteration": "Al-Qasas",
+      "nameEnglish": "The Stories",
+      "revelationPlace": "makkah",
+      "ayahCount": 88,
+      "bismillahPre": true
+    },
+    {
+      "id": 29,
+      "nameArabic": "العنكبوت",
+      "nameTransliteration": "Al-'Ankabut",
+      "nameEnglish": "The Spider",
+      "revelationPlace": "makkah",
+      "ayahCount": 69,
+      "bismillahPre": true
+    },
+    {
+      "id": 30,
+      "nameArabic": "الروم",
+      "nameTransliteration": "Ar-Rum",
+      "nameEnglish": "The Romans",
+      "revelationPlace": "makkah",
+      "ayahCount": 60,
+      "bismillahPre": true
+    },
+    {
+      "id": 31,
+      "nameArabic": "لقمان",
+      "nameTransliteration": "Luqman",
+      "nameEnglish": "Luqman",
+      "revelationPlace": "makkah",
+      "ayahCount": 34,
+      "bismillahPre": true
+    },
+    {
+      "id": 32,
+      "nameArabic": "السجدة",
+      "nameTransliteration": "As-Sajdah",
+      "nameEnglish": "The Prostration",
+      "revelationPlace": "makkah",
+      "ayahCount": 30,
+      "bismillahPre": true
+    },
+    {
+      "id": 33,
+      "nameArabic": "الأحزاب",
+      "nameTransliteration": "Al-Ahzab",
+      "nameEnglish": "The Combined Forces",
+      "revelationPlace": "madinah",
+      "ayahCount": 73,
+      "bismillahPre": true
+    },
+    {
+      "id": 34,
+      "nameArabic": "سبإ",
+      "nameTransliteration": "Saba",
+      "nameEnglish": "Sheba",
+      "revelationPlace": "makkah",
+      "ayahCount": 54,
+      "bismillahPre": true
+    },
+    {
+      "id": 35,
+      "nameArabic": "فاطر",
+      "nameTransliteration": "Fatir",
+      "nameEnglish": "Originator",
+      "revelationPlace": "makkah",
+      "ayahCount": 45,
+      "bismillahPre": true
+    },
+    {
+      "id": 36,
+      "nameArabic": "يس",
+      "nameTransliteration": "Ya-Sin",
+      "nameEnglish": "Ya Sin",
+      "revelationPlace": "makkah",
+      "ayahCount": 83,
+      "bismillahPre": true
+    },
+    {
+      "id": 37,
+      "nameArabic": "الصافات",
+      "nameTransliteration": "As-Saffat",
+      "nameEnglish": "Those who set the Ranks",
+      "revelationPlace": "makkah",
+      "ayahCount": 182,
+      "bismillahPre": true
+    },
+    {
+      "id": 38,
+      "nameArabic": "ص",
+      "nameTransliteration": "Sad",
+      "nameEnglish": "The Letter \"Saad\"",
+      "revelationPlace": "makkah",
+      "ayahCount": 88,
+      "bismillahPre": true
+    },
+    {
+      "id": 39,
+      "nameArabic": "الزمر",
+      "nameTransliteration": "Az-Zumar",
+      "nameEnglish": "The Troops",
+      "revelationPlace": "makkah",
+      "ayahCount": 75,
+      "bismillahPre": true
+    },
+    {
+      "id": 40,
+      "nameArabic": "غافر",
+      "nameTransliteration": "Ghafir",
+      "nameEnglish": "The Forgiver",
+      "revelationPlace": "makkah",
+      "ayahCount": 85,
+      "bismillahPre": true
+    },
+    {
+      "id": 41,
+      "nameArabic": "فصلت",
+      "nameTransliteration": "Fussilat",
+      "nameEnglish": "Explained in Detail",
+      "revelationPlace": "makkah",
+      "ayahCount": 54,
+      "bismillahPre": true
+    },
+    {
+      "id": 42,
+      "nameArabic": "الشورى",
+      "nameTransliteration": "Ash-Shuraa",
+      "nameEnglish": "The Consultation",
+      "revelationPlace": "makkah",
+      "ayahCount": 53,
+      "bismillahPre": true
+    },
+    {
+      "id": 43,
+      "nameArabic": "الزخرف",
+      "nameTransliteration": "Az-Zukhruf",
+      "nameEnglish": "The Ornaments of Gold",
+      "revelationPlace": "makkah",
+      "ayahCount": 89,
+      "bismillahPre": true
+    },
+    {
+      "id": 44,
+      "nameArabic": "الدخان",
+      "nameTransliteration": "Ad-Dukhan",
+      "nameEnglish": "The Smoke",
+      "revelationPlace": "makkah",
+      "ayahCount": 59,
+      "bismillahPre": true
+    },
+    {
+      "id": 45,
+      "nameArabic": "الجاثية",
+      "nameTransliteration": "Al-Jathiyah",
+      "nameEnglish": "The Crouching",
+      "revelationPlace": "makkah",
+      "ayahCount": 37,
+      "bismillahPre": true
+    },
+    {
+      "id": 46,
+      "nameArabic": "الأحقاف",
+      "nameTransliteration": "Al-Ahqaf",
+      "nameEnglish": "The Wind-Curved Sandhills",
+      "revelationPlace": "makkah",
+      "ayahCount": 35,
+      "bismillahPre": true
+    },
+    {
+      "id": 47,
+      "nameArabic": "محمد",
+      "nameTransliteration": "Muhammad",
+      "nameEnglish": "Muhammad",
+      "revelationPlace": "madinah",
+      "ayahCount": 38,
+      "bismillahPre": true
+    },
+    {
+      "id": 48,
+      "nameArabic": "الفتح",
+      "nameTransliteration": "Al-Fath",
+      "nameEnglish": "The Victory",
+      "revelationPlace": "madinah",
+      "ayahCount": 29,
+      "bismillahPre": true
+    },
+    {
+      "id": 49,
+      "nameArabic": "الحجرات",
+      "nameTransliteration": "Al-Hujurat",
+      "nameEnglish": "The Rooms",
+      "revelationPlace": "madinah",
+      "ayahCount": 18,
+      "bismillahPre": true
+    },
+    {
+      "id": 50,
+      "nameArabic": "ق",
+      "nameTransliteration": "Qaf",
+      "nameEnglish": "The Letter \"Qaf\"",
+      "revelationPlace": "makkah",
+      "ayahCount": 45,
+      "bismillahPre": true
+    },
+    {
+      "id": 51,
+      "nameArabic": "الذاريات",
+      "nameTransliteration": "Adh-Dhariyat",
+      "nameEnglish": "The Winnowing Winds",
+      "revelationPlace": "makkah",
+      "ayahCount": 60,
+      "bismillahPre": true
+    },
+    {
+      "id": 52,
+      "nameArabic": "الطور",
+      "nameTransliteration": "At-Tur",
+      "nameEnglish": "The Mount",
+      "revelationPlace": "makkah",
+      "ayahCount": 49,
+      "bismillahPre": true
+    },
+    {
+      "id": 53,
+      "nameArabic": "النجم",
+      "nameTransliteration": "An-Najm",
+      "nameEnglish": "The Star",
+      "revelationPlace": "makkah",
+      "ayahCount": 62,
+      "bismillahPre": true
+    },
+    {
+      "id": 54,
+      "nameArabic": "القمر",
+      "nameTransliteration": "Al-Qamar",
+      "nameEnglish": "The Moon",
+      "revelationPlace": "makkah",
+      "ayahCount": 55,
+      "bismillahPre": true
+    },
+    {
+      "id": 55,
+      "nameArabic": "الرحمن",
+      "nameTransliteration": "Ar-Rahman",
+      "nameEnglish": "The Beneficent",
+      "revelationPlace": "madinah",
+      "ayahCount": 78,
+      "bismillahPre": true
+    },
+    {
+      "id": 56,
+      "nameArabic": "الواقعة",
+      "nameTransliteration": "Al-Waqi'ah",
+      "nameEnglish": "The Inevitable",
+      "revelationPlace": "makkah",
+      "ayahCount": 96,
+      "bismillahPre": true
+    },
+    {
+      "id": 57,
+      "nameArabic": "الحديد",
+      "nameTransliteration": "Al-Hadid",
+      "nameEnglish": "The Iron",
+      "revelationPlace": "madinah",
+      "ayahCount": 29,
+      "bismillahPre": true
+    },
+    {
+      "id": 58,
+      "nameArabic": "المجادلة",
+      "nameTransliteration": "Al-Mujadila",
+      "nameEnglish": "The Pleading Woman",
+      "revelationPlace": "madinah",
+      "ayahCount": 22,
+      "bismillahPre": true
+    },
+    {
+      "id": 59,
+      "nameArabic": "الحشر",
+      "nameTransliteration": "Al-Hashr",
+      "nameEnglish": "The Exile",
+      "revelationPlace": "madinah",
+      "ayahCount": 24,
+      "bismillahPre": true
+    },
+    {
+      "id": 60,
+      "nameArabic": "الممتحنة",
+      "nameTransliteration": "Al-Mumtahanah",
+      "nameEnglish": "She that is to be examined",
+      "revelationPlace": "madinah",
+      "ayahCount": 13,
+      "bismillahPre": true
+    },
+    {
+      "id": 61,
+      "nameArabic": "الصف",
+      "nameTransliteration": "As-Saf",
+      "nameEnglish": "The Ranks",
+      "revelationPlace": "madinah",
+      "ayahCount": 14,
+      "bismillahPre": true
+    },
+    {
+      "id": 62,
+      "nameArabic": "الجمعة",
+      "nameTransliteration": "Al-Jumu'ah",
+      "nameEnglish": "The Congregation, Friday",
+      "revelationPlace": "madinah",
+      "ayahCount": 11,
+      "bismillahPre": true
+    },
+    {
+      "id": 63,
+      "nameArabic": "المنافقون",
+      "nameTransliteration": "Al-Munafiqun",
+      "nameEnglish": "The Hypocrites",
+      "revelationPlace": "madinah",
+      "ayahCount": 11,
+      "bismillahPre": true
+    },
+    {
+      "id": 64,
+      "nameArabic": "التغابن",
+      "nameTransliteration": "At-Taghabun",
+      "nameEnglish": "The Mutual Disillusion",
+      "revelationPlace": "madinah",
+      "ayahCount": 18,
+      "bismillahPre": true
+    },
+    {
+      "id": 65,
+      "nameArabic": "الطلاق",
+      "nameTransliteration": "At-Talaq",
+      "nameEnglish": "The Divorce",
+      "revelationPlace": "madinah",
+      "ayahCount": 12,
+      "bismillahPre": true
+    },
+    {
+      "id": 66,
+      "nameArabic": "التحريم",
+      "nameTransliteration": "At-Tahrim",
+      "nameEnglish": "The Prohibition",
+      "revelationPlace": "madinah",
+      "ayahCount": 12,
+      "bismillahPre": true
+    },
+    {
+      "id": 67,
+      "nameArabic": "الملك",
+      "nameTransliteration": "Al-Mulk",
+      "nameEnglish": "The Sovereignty",
+      "revelationPlace": "makkah",
+      "ayahCount": 30,
+      "bismillahPre": true
+    },
+    {
+      "id": 68,
+      "nameArabic": "القلم",
+      "nameTransliteration": "Al-Qalam",
+      "nameEnglish": "The Pen",
+      "revelationPlace": "makkah",
+      "ayahCount": 52,
+      "bismillahPre": true
+    },
+    {
+      "id": 69,
+      "nameArabic": "الحاقة",
+      "nameTransliteration": "Al-Haqqah",
+      "nameEnglish": "The Reality",
+      "revelationPlace": "makkah",
+      "ayahCount": 52,
+      "bismillahPre": true
+    },
+    {
+      "id": 70,
+      "nameArabic": "المعارج",
+      "nameTransliteration": "Al-Ma'arij",
+      "nameEnglish": "The Ascending Stairways",
+      "revelationPlace": "makkah",
+      "ayahCount": 44,
+      "bismillahPre": true
+    },
+    {
+      "id": 71,
+      "nameArabic": "نوح",
+      "nameTransliteration": "Nuh",
+      "nameEnglish": "Noah",
+      "revelationPlace": "makkah",
+      "ayahCount": 28,
+      "bismillahPre": true
+    },
+    {
+      "id": 72,
+      "nameArabic": "الجن",
+      "nameTransliteration": "Al-Jinn",
+      "nameEnglish": "The Jinn",
+      "revelationPlace": "makkah",
+      "ayahCount": 28,
+      "bismillahPre": true
+    },
+    {
+      "id": 73,
+      "nameArabic": "المزمل",
+      "nameTransliteration": "Al-Muzzammil",
+      "nameEnglish": "The Enshrouded One",
+      "revelationPlace": "makkah",
+      "ayahCount": 20,
+      "bismillahPre": true
+    },
+    {
+      "id": 74,
+      "nameArabic": "المدثر",
+      "nameTransliteration": "Al-Muddaththir",
+      "nameEnglish": "The Cloaked One",
+      "revelationPlace": "makkah",
+      "ayahCount": 56,
+      "bismillahPre": true
+    },
+    {
+      "id": 75,
+      "nameArabic": "القيامة",
+      "nameTransliteration": "Al-Qiyamah",
+      "nameEnglish": "The Resurrection",
+      "revelationPlace": "makkah",
+      "ayahCount": 40,
+      "bismillahPre": true
+    },
+    {
+      "id": 76,
+      "nameArabic": "الانسان",
+      "nameTransliteration": "Al-Insan",
+      "nameEnglish": "The Man",
+      "revelationPlace": "madinah",
+      "ayahCount": 31,
+      "bismillahPre": true
+    },
+    {
+      "id": 77,
+      "nameArabic": "المرسلات",
+      "nameTransliteration": "Al-Mursalat",
+      "nameEnglish": "The Emissaries",
+      "revelationPlace": "makkah",
+      "ayahCount": 50,
+      "bismillahPre": true
+    },
+    {
+      "id": 78,
+      "nameArabic": "النبإ",
+      "nameTransliteration": "An-Naba",
+      "nameEnglish": "The Tidings",
+      "revelationPlace": "makkah",
+      "ayahCount": 40,
+      "bismillahPre": true
+    },
+    {
+      "id": 79,
+      "nameArabic": "النازعات",
+      "nameTransliteration": "An-Nazi'at",
+      "nameEnglish": "Those who drag forth",
+      "revelationPlace": "makkah",
+      "ayahCount": 46,
+      "bismillahPre": true
+    },
+    {
+      "id": 80,
+      "nameArabic": "عبس",
+      "nameTransliteration": "'Abasa",
+      "nameEnglish": "He Frowned",
+      "revelationPlace": "makkah",
+      "ayahCount": 42,
+      "bismillahPre": true
+    },
+    {
+      "id": 81,
+      "nameArabic": "التكوير",
+      "nameTransliteration": "At-Takwir",
+      "nameEnglish": "The Overthrowing",
+      "revelationPlace": "makkah",
+      "ayahCount": 29,
+      "bismillahPre": true
+    },
+    {
+      "id": 82,
+      "nameArabic": "الإنفطار",
+      "nameTransliteration": "Al-Infitar",
+      "nameEnglish": "The Cleaving",
+      "revelationPlace": "makkah",
+      "ayahCount": 19,
+      "bismillahPre": true
+    },
+    {
+      "id": 83,
+      "nameArabic": "المطففين",
+      "nameTransliteration": "Al-Mutaffifin",
+      "nameEnglish": "The Defrauding",
+      "revelationPlace": "makkah",
+      "ayahCount": 36,
+      "bismillahPre": true
+    },
+    {
+      "id": 84,
+      "nameArabic": "الإنشقاق",
+      "nameTransliteration": "Al-Inshiqaq",
+      "nameEnglish": "The Sundering",
+      "revelationPlace": "makkah",
+      "ayahCount": 25,
+      "bismillahPre": true
+    },
+    {
+      "id": 85,
+      "nameArabic": "البروج",
+      "nameTransliteration": "Al-Buruj",
+      "nameEnglish": "The Mansions of the Stars",
+      "revelationPlace": "makkah",
+      "ayahCount": 22,
+      "bismillahPre": true
+    },
+    {
+      "id": 86,
+      "nameArabic": "الطارق",
+      "nameTransliteration": "At-Tariq",
+      "nameEnglish": "The Nightcommer",
+      "revelationPlace": "makkah",
+      "ayahCount": 17,
+      "bismillahPre": true
+    },
+    {
+      "id": 87,
+      "nameArabic": "الأعلى",
+      "nameTransliteration": "Al-A'la",
+      "nameEnglish": "The Most High",
+      "revelationPlace": "makkah",
+      "ayahCount": 19,
+      "bismillahPre": true
+    },
+    {
+      "id": 88,
+      "nameArabic": "الغاشية",
+      "nameTransliteration": "Al-Ghashiyah",
+      "nameEnglish": "The Overwhelming",
+      "revelationPlace": "makkah",
+      "ayahCount": 26,
+      "bismillahPre": true
+    },
+    {
+      "id": 89,
+      "nameArabic": "الفجر",
+      "nameTransliteration": "Al-Fajr",
+      "nameEnglish": "The Dawn",
+      "revelationPlace": "makkah",
+      "ayahCount": 30,
+      "bismillahPre": true
+    },
+    {
+      "id": 90,
+      "nameArabic": "البلد",
+      "nameTransliteration": "Al-Balad",
+      "nameEnglish": "The City",
+      "revelationPlace": "makkah",
+      "ayahCount": 20,
+      "bismillahPre": true
+    },
+    {
+      "id": 91,
+      "nameArabic": "الشمس",
+      "nameTransliteration": "Ash-Shams",
+      "nameEnglish": "The Sun",
+      "revelationPlace": "makkah",
+      "ayahCount": 15,
+      "bismillahPre": true
+    },
+    {
+      "id": 92,
+      "nameArabic": "الليل",
+      "nameTransliteration": "Al-Layl",
+      "nameEnglish": "The Night",
+      "revelationPlace": "makkah",
+      "ayahCount": 21,
+      "bismillahPre": true
+    },
+    {
+      "id": 93,
+      "nameArabic": "الضحى",
+      "nameTransliteration": "Ad-Duhaa",
+      "nameEnglish": "The Morning Hours",
+      "revelationPlace": "makkah",
+      "ayahCount": 11,
+      "bismillahPre": true
+    },
+    {
+      "id": 94,
+      "nameArabic": "الشرح",
+      "nameTransliteration": "Ash-Sharh",
+      "nameEnglish": "The Relief",
+      "revelationPlace": "makkah",
+      "ayahCount": 8,
+      "bismillahPre": true
+    },
+    {
+      "id": 95,
+      "nameArabic": "التين",
+      "nameTransliteration": "At-Tin",
+      "nameEnglish": "The Fig",
+      "revelationPlace": "makkah",
+      "ayahCount": 8,
+      "bismillahPre": true
+    },
+    {
+      "id": 96,
+      "nameArabic": "العلق",
+      "nameTransliteration": "Al-'Alaq",
+      "nameEnglish": "The Clot",
+      "revelationPlace": "makkah",
+      "ayahCount": 19,
+      "bismillahPre": true
+    },
+    {
+      "id": 97,
+      "nameArabic": "القدر",
+      "nameTransliteration": "Al-Qadr",
+      "nameEnglish": "The Power",
+      "revelationPlace": "makkah",
+      "ayahCount": 5,
+      "bismillahPre": true
+    },
+    {
+      "id": 98,
+      "nameArabic": "البينة",
+      "nameTransliteration": "Al-Bayyinah",
+      "nameEnglish": "The Clear Proof",
+      "revelationPlace": "madinah",
+      "ayahCount": 8,
+      "bismillahPre": true
+    },
+    {
+      "id": 99,
+      "nameArabic": "الزلزلة",
+      "nameTransliteration": "Az-Zalzalah",
+      "nameEnglish": "The Earthquake",
+      "revelationPlace": "madinah",
+      "ayahCount": 8,
+      "bismillahPre": true
+    },
+    {
+      "id": 100,
+      "nameArabic": "العاديات",
+      "nameTransliteration": "Al-'Adiyat",
+      "nameEnglish": "The Courser",
+      "revelationPlace": "makkah",
+      "ayahCount": 11,
+      "bismillahPre": true
+    },
+    {
+      "id": 101,
+      "nameArabic": "القارعة",
+      "nameTransliteration": "Al-Qari'ah",
+      "nameEnglish": "The Calamity",
+      "revelationPlace": "makkah",
+      "ayahCount": 11,
+      "bismillahPre": true
+    },
+    {
+      "id": 102,
+      "nameArabic": "التكاثر",
+      "nameTransliteration": "At-Takathur",
+      "nameEnglish": "The Rivalry in world increase",
+      "revelationPlace": "makkah",
+      "ayahCount": 8,
+      "bismillahPre": true
+    },
+    {
+      "id": 103,
+      "nameArabic": "العصر",
+      "nameTransliteration": "Al-'Asr",
+      "nameEnglish": "The Declining Day",
+      "revelationPlace": "makkah",
+      "ayahCount": 3,
+      "bismillahPre": true
+    },
+    {
+      "id": 104,
+      "nameArabic": "الهمزة",
+      "nameTransliteration": "Al-Humazah",
+      "nameEnglish": "The Traducer",
+      "revelationPlace": "makkah",
+      "ayahCount": 9,
+      "bismillahPre": true
+    },
+    {
+      "id": 105,
+      "nameArabic": "الفيل",
+      "nameTransliteration": "Al-Fil",
+      "nameEnglish": "The Elephant",
+      "revelationPlace": "makkah",
+      "ayahCount": 5,
+      "bismillahPre": true
+    },
+    {
+      "id": 106,
+      "nameArabic": "قريش",
+      "nameTransliteration": "Quraysh",
+      "nameEnglish": "Quraysh",
+      "revelationPlace": "makkah",
+      "ayahCount": 4,
+      "bismillahPre": true
+    },
+    {
+      "id": 107,
+      "nameArabic": "الماعون",
+      "nameTransliteration": "Al-Ma'un",
+      "nameEnglish": "The Small kindnesses",
+      "revelationPlace": "makkah",
+      "ayahCount": 7,
+      "bismillahPre": true
+    },
+    {
+      "id": 108,
+      "nameArabic": "الكوثر",
+      "nameTransliteration": "Al-Kawthar",
+      "nameEnglish": "The Abundance",
+      "revelationPlace": "makkah",
+      "ayahCount": 3,
+      "bismillahPre": true
+    },
+    {
+      "id": 109,
+      "nameArabic": "الكافرون",
+      "nameTransliteration": "Al-Kafirun",
+      "nameEnglish": "The Disbelievers",
+      "revelationPlace": "makkah",
+      "ayahCount": 6,
+      "bismillahPre": true
+    },
+    {
+      "id": 110,
+      "nameArabic": "النصر",
+      "nameTransliteration": "An-Nasr",
+      "nameEnglish": "The Divine Support",
+      "revelationPlace": "madinah",
+      "ayahCount": 3,
+      "bismillahPre": true
+    },
+    {
+      "id": 111,
+      "nameArabic": "المسد",
+      "nameTransliteration": "Al-Masad",
+      "nameEnglish": "The Palm Fiber",
+      "revelationPlace": "makkah",
+      "ayahCount": 5,
+      "bismillahPre": true
+    },
+    {
+      "id": 112,
+      "nameArabic": "الإخلاص",
+      "nameTransliteration": "Al-Ikhlas",
+      "nameEnglish": "The Sincerity",
+      "revelationPlace": "makkah",
+      "ayahCount": 4,
+      "bismillahPre": true
+    },
+    {
+      "id": 113,
+      "nameArabic": "الفلق",
+      "nameTransliteration": "Al-Falaq",
+      "nameEnglish": "The Daybreak",
+      "revelationPlace": "makkah",
+      "ayahCount": 5,
+      "bismillahPre": true
+    },
+    {
+      "id": 114,
+      "nameArabic": "الناس",
+      "nameTransliteration": "An-Nas",
+      "nameEnglish": "Mankind",
+      "revelationPlace": "makkah",
+      "ayahCount": 6,
+      "bismillahPre": true
+    }
+  ]
+}

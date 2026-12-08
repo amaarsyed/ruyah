@@ -93,6 +93,12 @@ importers:
 
   packages/protocol: {}
 
+  packages/quran:
+    dependencies:
+      '@ruyah/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+
   packages/recognition:
     dependencies:
       '@tilawa/core':

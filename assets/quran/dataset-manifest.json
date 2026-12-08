@@ -1,0 +1,28 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-12-08T15:51:55.741Z",
+  "surahCount": 114,
+  "ayahCount": 6236,
+  "referenceAlignment": {
+    "tilawaCoreVersion": "2.1.0",
+    "referenceAsset": "ref-v3.json"
+  },
+  "files": {
+    "uthmani-hafs.json": {
+      "sha256": "f18be5eabd38c77bb6c6cef0ec387bf5f241b4306fdcd54dfe4291f8beb7eb0d",
+      "bytes": 3029245
+    },
+    "surahs.json": {
+      "sha256": "8d74c1b742f41dfe6ca4fd58cad02259ab8d5dfaf486958a6e3706041043cae4",
+      "bytes": 26165
+    },
+    "translations/en-saheeh.json": {
+      "sha256": "f4ca5e0b9bf578c8e16e5ccaad0ca2c654ec33af90118e592ee93cdcf8ee1163",
+      "bytes": 947125
+    },
+    "translations/en-pickthall.json": {
+      "sha256": "7acdbe640938d451ae88e8f1a63ac92c81554ce17b63a7835d5d184b6e5b3b10",
+      "bytes": 889858
+    }
+  }
+}
