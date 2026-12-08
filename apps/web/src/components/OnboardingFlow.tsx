@@ -53,7 +53,10 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
     <main className="onboarding-shell">
       <section className="onboarding-card">
         <div className="brand-header">
-          <p className="brand-eyebrow">RUYAH · رؤية</p>
+          <div className="brand-mark-row">
+            <img src="/icons/icon-192.png" alt="Ruyah logo" className="brand-logo" />
+            <p className="brand-eyebrow">RUYAH · رؤية</p>
+          </div>
           <h1 className="brand-title">Follow and understand live Qur&apos;an recitation.</h1>
           <p className="brand-subtitle">
             An offline-first spatial companion for listening, learning, and recitation gatherings.
