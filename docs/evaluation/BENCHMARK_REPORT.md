@@ -1,6 +1,6 @@
 # Ruyah Evaluation & Benchmark Report
 
-> Generated: `2026-12-08T16:39:20.419Z`  
+> Generated: `2026-12-08T16:39:28.858Z`  
 > Mode: `deterministic-recorded-events` (real runtime orchestrator + 6,236-ayah canonical resolver; **not** simulated hardware numbers)
 
 ## Measured Results vs Targets
@@ -12,7 +12,7 @@
 | Word Alignment Accuracy | 100% (deterministic corpus) | **100%** | PASS |
 | False Verse Transitions | 0 | **0** | PASS |
 | Canonical Text Mapping Errors | 0 | **0** | PASS |
-| Orchestrator Event Latency (P50 / P95 / P99) | < 2000 ms (end-to-end target) | **0 / 0.001 / 0.007 ms** (reconciler + lookup) | PASS |
+| Orchestrator Event Latency (P50 / P95 / P99) | < 2000 ms (end-to-end target) | **0 / 0.001 / 0.008 ms** (reconciler + lookup) | PASS |
 | Cloud Inference Requests | 0 | **0** | PASS |
 | Heap Delta Across 14 Scenarios | Bounded | **0.77 MB** | PASS |
 
