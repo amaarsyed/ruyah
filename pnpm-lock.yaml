@@ -103,6 +103,9 @@ importers:
 
   packages/recognition:
     dependencies:
+      '@ruyah/protocol':
+        specifier: workspace:*
+        version: link:../protocol
       '@tilawa/core':
         specifier: 2.1.0
         version: 2.1.0(onnxruntime-node@1.31.1)(onnxruntime-web@1.31.1)
@@ -112,6 +115,18 @@ importers:
       onnxruntime-web:
         specifier: 1.31.1
         version: 1.31.1
+
+  packages/runtime:
+    dependencies:
+      '@ruyah/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@ruyah/quran':
+        specifier: workspace:*
+        version: link:../quran
+      '@ruyah/recognition':
+        specifier: workspace:*
+        version: link:../recognition
 
 packages:
 
