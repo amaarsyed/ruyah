@@ -19,6 +19,7 @@
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "eval:deterministic": "node scripts/run-eval.ts",
+    "quest:package": "node scripts/package-quest-apk.ts",
     "check": "pnpm build && pnpm typecheck && pnpm lint && pnpm test"
   },
   "devDependencies": {

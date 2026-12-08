@@ -38,6 +38,23 @@ If standalone Quest Browser inference latency exceeds 2 seconds or thermal throt
 2. In Ruyah onboarding on Meta Quest, select **Laptop Companion WS** and enter the printed `ws://<laptop-ip>:8787` (or `ws://localhost:8787` over ADB reverse).
 3. Lightweight structured `RuntimeEvent` JSON frames stream over LAN while keeping all audio and ONNX inference on the laptop.
 
+## Installing Ruyah as a Standalone Meta Quest App (App Library Icon)
+
+Ruyah ships as an installable offline-first WebXR Progressive Web App (`manifest.webmanifest`, 192px/512px/maskable icons, and Service Worker caching):
+
+### Direct Install from Meta Quest Browser (Zero Build Tools)
+1. Host `apps/web/dist` on any HTTPS host (e.g., Cloudflare Pages, Vercel, or Netlify) or open via USB `adb reverse`.
+2. Open the HTTPS URL in **Meta Quest Browser**.
+3. Tap the **Install** icon in the Quest Browser address bar (or tap **Install Ruyah App** in onboarding).
+4. **Ruyah** now appears as a standalone app icon inside your **Meta Quest App Library** and launches fullscreen without browser chrome, with offline caching and `immersive-ar` passthrough.
+
+### Packaging a Sideloadable Quest APK (`adb install`)
+If you want a standalone `.apk` wrapper (Meta Quest TWA / PWA package):
+```bash
+pnpm quest:package https://<your-deployed-ruyah-https-url>
+adb install -r .cache/quest-apk/app-release-signed.apk
+```
+
 ## Hardware Validation Checklist
 
 - [ ] Verify `immersive-ar` passthrough renders crisp Uthmani Arabic diacritics over the physical room.

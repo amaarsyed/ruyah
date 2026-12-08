@@ -6,6 +6,10 @@ const CACHE_NAME = "ruyah-offline-v1";
 const PRECACHE_URLS: readonly string[] = [
   "/",
   "/index.html",
+  "/manifest.webmanifest",
+  "/icons/icon.svg",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
   "/quran/dataset-manifest.json",
   "/quran/surahs.json",
   "/quran/uthmani-hafs.json",
