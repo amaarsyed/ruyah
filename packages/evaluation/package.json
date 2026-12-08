@@ -1,0 +1,23 @@
+{
+  "name": "@ruyah/evaluation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@ruyah/protocol": "workspace:*",
+    "@ruyah/quran": "workspace:*",
+    "@ruyah/recognition": "workspace:*",
+    "@ruyah/runtime": "workspace:*",
+    "@ruyah/telemetry": "workspace:*"
+  }
+}
