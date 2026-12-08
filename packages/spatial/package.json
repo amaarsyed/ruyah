@@ -1,0 +1,28 @@
+{
+  "name": "@ruyah/spatial",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@ruyah/design-system": "workspace:*",
+    "@ruyah/protocol": "workspace:*",
+    "@react-three/fiber": "9.8.2",
+    "@react-three/xr": "6.6.32",
+    "react": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/three": "0.187.0"
+  }
+}
