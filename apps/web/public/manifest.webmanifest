@@ -1,0 +1,60 @@
+{
+  "id": "/",
+  "name": "Ruyah — Spatial Qur'an Intelligence",
+  "short_name": "Ruyah",
+  "description": "Offline-first, real-time spatial Qur'an companion for Meta Quest passthrough MR, VR, and AR.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
+  "orientation": "landscape",
+  "background_color": "#0D0F12",
+  "theme_color": "#0D0F12",
+  "categories": ["education", "books", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ambient Passthrough",
+      "short_name": "Ambient",
+      "description": "Launch Ruyah in minimal Ambient mode",
+      "url": "/?mode=ambient"
+    },
+    {
+      "name": "Follow-Along Reading",
+      "short_name": "Follow-Along",
+      "description": "Launch Ruyah in Follow-Along mode",
+      "url": "/?mode=follow-along"
+    },
+    {
+      "name": "Translation Focus",
+      "short_name": "Translation",
+      "description": "Launch Ruyah in Translation mode",
+      "url": "/?mode=translation"
+    }
+  ]
+}

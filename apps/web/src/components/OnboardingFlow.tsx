@@ -6,6 +6,7 @@ import type {
 import { useState } from "react";
 import { DEMO_TRACES } from "../demo-traces";
 import { useRuyahStore, type InferenceSource } from "../store/useRuyahStore";
+import { InstallAppButton } from "./InstallAppButton";
 
 export interface OnboardingFlowProps {
   readonly onEnterXr: (kind: "ar" | "vr") => Promise<void>;
@@ -285,6 +286,7 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
           >
             Open Desktop Companion
           </button>
+          <InstallAppButton />
         </div>
 
         <footer className="privacy-footer">

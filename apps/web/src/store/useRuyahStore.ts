@@ -101,6 +101,13 @@ function debugQueryEnabled(): boolean {
   return new URLSearchParams(window.location.search).get("debug") === "1";
 }
 
+function initialModeFromQuery(): PresentationMode {
+  if (typeof window === "undefined") return "ambient";
+  const m = new URLSearchParams(window.location.search).get("mode");
+  if (m === "ambient" || m === "follow-along" || m === "translation") return m;
+  return "ambient";
+}
+
 export const useRuyahStore = create<RuyahStore>((set, get) => ({
   surface: "onboarding",
   inferenceSource: "browser-worker",
@@ -115,7 +122,10 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
   loadingProgress: null,
   quranReady: false,
   quranError: null,
-  presentation: INITIAL_PRESENTATION,
+  presentation: {
+    ...INITIAL_PRESENTATION,
+    mode: initialModeFromQuery(),
+  },
   telemetry: telemetryCollector.getSnapshot(),
   rejectedEventsCount: 0,
   recentEvents: [],

@@ -193,6 +193,11 @@ body,
   border: 1px solid var(--border);
 }
 
+.install-cta {
+  border-color: rgba(78, 201, 154, 0.35);
+  color: var(--emerald);
+}
+
 .primary-cta:disabled,
 .secondary-cta:disabled {
   opacity: 0.45;
