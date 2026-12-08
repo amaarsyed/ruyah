@@ -48,6 +48,28 @@ importers:
         specifier: 8.23.1
         version: 8.23.1
 
+  apps/companion:
+    dependencies:
+      '@ruyah/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@ruyah/recognition':
+        specifier: workspace:*
+        version: link:../../packages/recognition
+      '@tilawa/core':
+        specifier: 2.1.0
+        version: 2.1.0(onnxruntime-node@1.31.1)(onnxruntime-web@1.31.1)
+      onnxruntime-node:
+        specifier: 1.31.1
+        version: 1.31.1
+      ws:
+        specifier: 8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@types/ws':
+        specifier: 8.18.2
+        version: 8.18.2
+
   apps/web:
     dependencies:
       '@react-three/drei':
