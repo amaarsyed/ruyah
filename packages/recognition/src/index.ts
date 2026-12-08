@@ -7,3 +7,9 @@ export type {
   TrackerState,
   WordRef,
 } from "@tilawa/core";
+export * from "./adapter.js";
+export * from "./tilawa-normalizer.js";
+export * from "./tilawa-web-adapter.js";
+export * from "./companion-ws-adapter.js";
+export * from "./recorded-playback-adapter.js";
+export * from "./synthetic-adapter.js";

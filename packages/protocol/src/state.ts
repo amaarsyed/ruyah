@@ -1,0 +1,78 @@
+import type { RecitationPosition } from "./position.js";
+
+export type RuntimeState =
+  | "UNINITIALIZED"
+  | "INITIALIZING"
+  | "READY"
+  | "LISTENING"
+  | "ACQUIRING_POSITION"
+  | "TRACKING"
+  | "UNCERTAIN"
+  | "RESYNCHRONIZING"
+  | "PAUSED"
+  | "ERROR";
+
+export type PresentationMode = "ambient" | "follow-along" | "translation";
+
+export type DisplayPreference = "both" | "arabic-only" | "translation-only";
+
+export type TranslationId = "en-saheeh" | "en-pickthall";
+
+export type AnchoringMode = "soft-follow" | "world-locked";
+
+export interface SpatialComfortSettings {
+  readonly anchoringMode: AnchoringMode;
+  /** Virtual panel distance in metres (default 1.75 m, range 1.2..2.5) */
+  readonly distanceM: number;
+  /** Vertical angle below horizon in degrees (default -12 deg, range -20..0) */
+  readonly verticalOffsetDeg: number;
+  /** Angular width of panel in degrees (default 30 deg, range 20..42) */
+  readonly angularWidthDeg: number;
+  /** Visual scale multiplier (default 1.0, range 0.75..1.4) */
+  readonly scale: number;
+  readonly reducedMotion: boolean;
+}
+
+export interface CanonicalAyahView {
+  readonly surahId: number;
+  readonly ayahId: number;
+  readonly surahNameArabic: string;
+  readonly surahNameTransliteration: string;
+  readonly surahNameEnglish: string;
+  readonly showBismillahHeader: boolean;
+  readonly uthmaniText: string;
+  readonly words: readonly string[];
+  readonly translationText: string;
+  readonly translationId: TranslationId;
+  readonly translatorAttribution: string;
+}
+
+export interface PresentationState {
+  readonly runtimeState: RuntimeState;
+  readonly mode: PresentationMode;
+  readonly displayPreference: DisplayPreference;
+  readonly translationId: TranslationId;
+  readonly confirmedPosition: RecitationPosition | null;
+  readonly observedPosition: RecitationPosition | null;
+  readonly previousAyah: CanonicalAyahView | null;
+  readonly currentAyah: CanonicalAyahView | null;
+  readonly nextAyah: CanonicalAyahView | null;
+  /** 1-based active word index within currentAyah, or null */
+  readonly activeWordIndex: number | null;
+  /** True when runtime holds last confirmed ayah during temporary uncertainty */
+  readonly isHoldingLastConfirmed: boolean;
+  readonly audioActivityDbfs: number;
+  readonly executionProvider: string | null;
+  readonly modelVersion: string | null;
+  readonly errorMessage: string | null;
+  readonly updatedAtMs: number;
+}
+
+export const DEFAULT_COMFORT_SETTINGS: SpatialComfortSettings = {
+  anchoringMode: "soft-follow",
+  distanceM: 1.75,
+  verticalOffsetDeg: -12,
+  angularWidthDeg: 30,
+  scale: 1.0,
+  reducedMotion: false,
+};
