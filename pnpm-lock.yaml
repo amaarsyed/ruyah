@@ -93,6 +93,12 @@ importers:
 
   packages/audio: {}
 
+  packages/design-system:
+    dependencies:
+      '@ruyah/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+
   packages/protocol: {}
 
   packages/quran:
