@@ -1,10 +1,11 @@
 import { XrScene } from "@ruyah/spatial";
 import { createXRStore } from "@react-three/xr";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AccessibilityLiveRegion } from "./components/AccessibilityLiveRegion";
 import { DesktopPresentationView } from "./components/DesktopPresentationView";
 import { DeveloperInspector } from "./components/DeveloperInspector";
 import { OnboardingFlow } from "./components/OnboardingFlow";
+import { LaunchSplash } from "./launch/LaunchSplash";
 import { useRuyahStore } from "./store/useRuyahStore";
 import "./styles/ruyah.css";
 
@@ -19,6 +20,8 @@ export function App() {
     enableSanctuary,
     recenterNonce,
     loadingProgress,
+    quranReady,
+    quranError,
     presentation,
     bootstrapQuran,
     startSession,
@@ -30,6 +33,8 @@ export function App() {
     setInspectorOpen,
     recordXrFrameSample,
   } = useRuyahStore();
+
+  const [splashDone, setSplashDone] = useState(false);
 
   useEffect(() => {
     void bootstrapQuran();
@@ -74,11 +79,15 @@ export function App() {
     <div style={{ width: "100%", height: "100%", position: "relative" }}>
       <AccessibilityLiveRegion presentation={presentation} />
 
-      {surface === "onboarding" && (
-        <OnboardingFlow
-          onEnterXr={handleEnterXr}
-          onEnterDesktop={() => startSession("desktop")}
+      {!splashDone && (
+        <LaunchSplash
+          ready={quranReady || quranError !== null}
+          onDone={() => setSplashDone(true)}
         />
+      )}
+
+      {surface === "onboarding" && (
+        <OnboardingFlow onEnterXr={handleEnterXr} onEnterDesktop={() => startSession("desktop")} />
       )}
 
       {surface === "spatial-xr" && (
