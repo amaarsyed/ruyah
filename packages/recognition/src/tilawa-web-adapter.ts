@@ -5,6 +5,7 @@ export interface TilawaWebAdapterOptions {
   readonly tier?: "lite" | "full" | "auto";
   readonly providers?: Array<"webgpu" | "wasm">;
   readonly assetBase?: string;
+  readonly wasmPaths?: string;
 }
 
 /**
@@ -83,7 +84,9 @@ export class TilawaWebWorkerAdapter implements RecognitionAdapter {
       this.worker.postMessage({
         type: "init",
         tier: this.options.tier ?? "lite",
-        providers: this.options.providers ?? ["webgpu", "wasm"],
+        // WASM SIMD by default: matches @tilawa/core/web upstream (#39 WebGPU JSEP Slice bug)
+        providers: this.options.providers ?? ["wasm"],
+        wasmPaths: this.options.wasmPaths ?? "",
         ...(this.options.assetBase ? { assetBase: this.options.assetBase } : {}),
       });
     });

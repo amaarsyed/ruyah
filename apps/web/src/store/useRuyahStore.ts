@@ -203,7 +203,7 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
     } else {
       adapter = new TilawaWebWorkerAdapter({
         tier: "lite",
-        providers: ["webgpu", "wasm"],
+        providers: ["wasm"],
       });
     }
 
@@ -231,45 +231,49 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
 
     set({ surface: targetSurface, loadingProgress: null, recentEvents: [] });
 
-    await orchestrator.initialize((progress) => {
-      set({ loadingProgress: progress });
-    });
-
-    if (inferenceSource === "browser-worker") {
-      micController = new BrowserMicController({
-        onFrame: (frame, stats) => {
-          orchestrator?.pushAudioFrame(frame.samples, frame.sampleRate, {
-            rmsDbfs: frame.rmsDbfs,
-            queueDepth: stats.depth,
-            droppedFrames: stats.droppedFrames,
-            timestampMs: frame.capturedAtMs,
-          });
-        },
-        onStateChange: (micState, reason) => {
-          if (micState === "interrupted") {
-            orchestrator?.ingestEvent({
-              type: "TrackingLost",
-              sequence: Date.now(),
-              timestampMs: performance.now(),
-              reason: "mic_interrupted",
-            });
-          } else if (micState === "error" && reason) {
-            orchestrator?.ingestEvent({
-              type: "RuntimeError",
-              sequence: Date.now(),
-              timestampMs: performance.now(),
-              code: "MIC_ERROR",
-              message: reason,
-              recoverable: true,
-            });
-          }
-        },
+    try {
+      await orchestrator.initialize((progress) => {
+        set({ loadingProgress: progress });
       });
-      await micController.start();
-    }
+      set({ loadingProgress: null });
 
-    await orchestrator.startListening();
-    set({ loadingProgress: null });
+      if (inferenceSource === "browser-worker") {
+        micController = new BrowserMicController({
+          onFrame: (frame, stats) => {
+            orchestrator?.pushAudioFrame(frame.samples, frame.sampleRate, {
+              rmsDbfs: frame.rmsDbfs,
+              queueDepth: stats.depth,
+              droppedFrames: stats.droppedFrames,
+              timestampMs: frame.capturedAtMs,
+            });
+          },
+          onStateChange: (micState, reason) => {
+            if (micState === "interrupted") {
+              orchestrator?.ingestEvent({
+                type: "TrackingLost",
+                sequence: Date.now(),
+                timestampMs: performance.now(),
+                reason: "mic_interrupted",
+              });
+            } else if (micState === "error" && reason) {
+              orchestrator?.ingestEvent({
+                type: "RuntimeError",
+                sequence: Date.now(),
+                timestampMs: performance.now(),
+                code: "MIC_ERROR",
+                message: reason,
+                recoverable: true,
+              });
+            }
+          },
+        });
+        await micController.start();
+      }
+
+      await orchestrator.startListening();
+    } finally {
+      set({ loadingProgress: null });
+    }
   },
 
   pauseSession: () => {
