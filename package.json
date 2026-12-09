@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @ruyah/web dev",
+    "dev:https": "RUYAH_HTTPS=1 pnpm --filter @ruyah/web dev",
     "dev:companion": "pnpm --filter @ruyah/companion dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck && tsc -p tsconfig.scripts.json",

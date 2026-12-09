@@ -6,7 +6,7 @@ This guide covers running, profiling, and recording **Ruyah** on a physical Meta
 
 1. Start the HTTPS WebXR dev server on your laptop:
    ```bash
-   pnpm dev
+   pnpm dev:https
    ```
    Vite prints a LAN address such as `https://192.168.1.42:8081`.
 2. Ensure your Meta Quest and laptop are on the same Wi-Fi network.
@@ -23,7 +23,7 @@ This guide covers running, profiling, and recording **Ruyah** on a physical Meta
    adb reverse tcp:8081 tcp:8081
    adb reverse tcp:8787 tcp:8787
    ```
-3. In **Meta Quest Browser**, open `https://localhost:8081`.
+3. Start the local dev server (`pnpm dev`) and in **Meta Quest Browser**, open `http://localhost:8081` (`localhost` is a Secure Context, so WebXR and mic access work with zero certificate warnings).
 4. On your laptop, open Chrome/Edge at `chrome://inspect/#devices` to attach DevTools directly to Quest Browser (console logs, WebGPU vs WASM provider verification, memory profiling).
 
 ## Using the Local Laptop Companion Fallback

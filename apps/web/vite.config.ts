@@ -5,11 +5,12 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const useHttps = process.env.RUYAH_HTTPS === "1";
 
-// HTTPS + COOP/COEP headers enable WebXR (Meta Quest Browser), AudioWorklet,
-// and multi-threaded ONNX WASM / SharedArrayBuffer with automatic graceful fallback.
+// COOP/COEP headers enable WebXR, AudioWorklet, and multi-threaded ONNX WASM / SharedArrayBuffer.
+// localhost is already a Secure Context over HTTP; set RUYAH_HTTPS=1 (pnpm dev:https) for LAN IP Quest access.
 export default defineConfig({
-  plugins: [react(), basicSsl()],
+  plugins: useHttps ? [react(), basicSsl()] : [react()],
   server: {
     host: true,
     port: 8081,
