@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruyah — boot sequence</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  /* The canvas is always 1920x1080 internally; CSS only fits it to the window. */
+  #ruyah { width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh;
+           image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+  #ruyah-reference { display: none; }
+</style>
+</head>
+<body>
+<canvas id="ruyah" width="1920" height="1080"></canvas>
+<!-- Supplied reference logo, embedded verbatim (source of the traced geometry; used by Ruyah.referenceCheck()). -->
+<img id="ruyah-reference" alt="Ruyah reference logo" src="data:image/png;base64,{{LOGO_BASE64}}">
+<script>
+/* Generated from src/*.ts by scripts/build-html.ts — edit the TypeScript, then run `npm run build`. */
+{{BUNDLE}}
+</script>
+</body>
+</html>

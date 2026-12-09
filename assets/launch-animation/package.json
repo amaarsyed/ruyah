@@ -1,0 +1,18 @@
+{
+  "name": "ruyah-boot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-html.ts",
+    "typecheck": "tsc -p .",
+    "contact": "npm run build && node render.ts --contact",
+    "render": "npm run build && node render.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "ffmpeg-static": "^5.2.0",
+    "playwright": "^1.49.0",
+    "typescript": "^7.0.2"
+  }
+}
