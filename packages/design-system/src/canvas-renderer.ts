@@ -143,14 +143,18 @@ function drawCalmWaitingState(
 
   ctx.font = `400 34px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
   ctx.fillStyle = RUYAH_PALETTE.primaryText;
-  ctx.fillText(label, width / 2, height / 2 + 12);
+  const labelLines = wrapLatinText(label, width - 220, (t) => ctx.measureText(t).width, 2);
+  labelLines.forEach((line, idx) => {
+    ctx.fillText(line, width / 2, height / 2 + 10 + idx * 42);
+  });
 
+  const subY = height / 2 + 22 + labelLines.length * 42;
   ctx.font = `400 22px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
   ctx.fillStyle = RUYAH_PALETTE.secondaryText;
   ctx.fillText(
     "Hands-free · Canonical Uthmani text appears automatically when recitation locks",
     width / 2,
-    height / 2 + 64,
+    subY,
   );
   ctx.restore();
 }

@@ -10,6 +10,7 @@ type WorkerInMessage =
       tier: "lite" | "full" | "auto";
       providers: Array<"webgpu" | "wasm">;
       assetBase?: string;
+      wasmPaths?: string;
     }
   | { type: "start" }
   | { type: "audio"; samples: Float32Array; sampleRate: number }
@@ -81,10 +82,14 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
       case "init": {
         const initStart = performance.now();
         let sawFromCache = false;
+        // Pass empty string wasmPaths by default so @tilawa/core/web does not override
+        // onnxruntime-web's embedded bundle with https://tilawa.dev/v2/runtime/ort/<ortVersion>/
+        // (which 404s for onnxruntime-web 1.31.1 and breaks offline/COEP).
         tilawa = await createTilawa({
           tier: msg.tier,
           models: "v2",
           providers: msg.providers,
+          wasmPaths: msg.wasmPaths ?? "",
           storage: cacheStorage(),
           ...(msg.assetBase ? { assetBase: msg.assetBase } : {}),
           onProgress: (p) => {
