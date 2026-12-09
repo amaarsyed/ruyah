@@ -36,8 +36,8 @@ body,
   align-items: center;
   justify-content: center;
   padding: 28px;
-  background: radial-gradient(circle at 50% 0%, rgba(123, 158, 137, 0.08), transparent 60%),
-    var(--bg-deep);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(123, 158, 137, 0.08), transparent 60%), var(--bg-deep);
   overflow-y: auto;
 }
 
@@ -61,16 +61,12 @@ body,
 }
 
 .brand-logo {
-  width: 52px;
-  height: 52px;
+  display: block;
+  width: 110px;
+  max-width: 100%;
+  height: auto;
   object-fit: contain;
   image-rendering: pixelated;
-}
-
-.brand-eyebrow {
-  font-size: 12px;
-  letter-spacing: 0.18em;
-  color: var(--sage);
 }
 
 .brand-title {
@@ -116,7 +112,10 @@ body,
   color: var(--silver);
   font-size: 13px;
   cursor: pointer;
-  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
 }
 
 .seg-btn-active {
@@ -191,7 +190,9 @@ body,
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
 }
 
 .primary-cta {
@@ -340,7 +341,9 @@ body,
   background: var(--emerald-bg);
   border-radius: 10px;
   padding: 0 8px;
-  transition: color 180ms ease, background 180ms ease;
+  transition:
+    color 180ms ease,
+    background 180ms ease;
 }
 
 .translation-text {
@@ -428,4 +431,21 @@ body,
     transition: none !important;
     animation: none !important;
   }
+}
+
+.launch-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+.launch-splash canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
 }

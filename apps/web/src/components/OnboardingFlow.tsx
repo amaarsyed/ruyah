@@ -1,8 +1,4 @@
-import type {
-  DisplayPreference,
-  PresentationMode,
-  TranslationId,
-} from "@ruyah/protocol";
+import type { DisplayPreference, PresentationMode, TranslationId } from "@ruyah/protocol";
 import { useState } from "react";
 import { DEMO_TRACES } from "../demo-traces";
 import { useRuyahStore, type InferenceSource } from "../store/useRuyahStore";
@@ -54,8 +50,7 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
       <section className="onboarding-card">
         <div className="brand-header">
           <div className="brand-mark-row">
-            <img src="/icons/icon-192.png" alt="Ruyah logo" className="brand-logo" />
-            <p className="brand-eyebrow">RUYAH · رؤية</p>
+            <img src="/icons/ruyah-logo.png" alt="Ruyah logo" className="brand-logo" />
           </div>
           <h1 className="brand-title">Follow and understand live Qur&apos;an recitation.</h1>
           <p className="brand-subtitle">
@@ -175,11 +170,7 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
           </div>
         </div>
 
-        <button
-          type="button"
-          className="link-toggle"
-          onClick={() => setShowComfort((v) => !v)}
-        >
+        <button type="button" className="link-toggle" onClick={() => setShowComfort((v) => !v)}>
           {showComfort ? "Hide" : "Adjust"} spatial comfort &amp; accessibility
         </button>
 
