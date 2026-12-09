@@ -61,16 +61,10 @@ body,
 }
 
 .brand-logo {
-  width: 52px;
-  height: 52px;
+  width: 160px;
+  height: auto;
   object-fit: contain;
   image-rendering: pixelated;
-}
-
-.brand-eyebrow {
-  font-size: 12px;
-  letter-spacing: 0.18em;
-  color: var(--sage);
 }
 
 .brand-title {
