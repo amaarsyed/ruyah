@@ -61,7 +61,9 @@ body,
 }
 
 .brand-logo {
-  width: 160px;
+  display: block;
+  width: 240px;
+  max-width: 100%;
   height: auto;
   object-fit: contain;
   image-rendering: pixelated;

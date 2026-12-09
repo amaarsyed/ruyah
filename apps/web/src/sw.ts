@@ -8,6 +8,7 @@ const PRECACHE_URLS: readonly string[] = [
   "/index.html",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
+  "/icons/ruyah-logo.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",
   "/quran/dataset-manifest.json",
