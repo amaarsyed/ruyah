@@ -49,7 +49,8 @@ export function QuranSpatialPanel({ presentation, comfort }: QuranSpatialPanelPr
     canvas.height = dims.height;
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.generateMipmaps = false;
+    texture.minFilter = THREE.LinearFilter;
     texture.magFilter = THREE.LinearFilter;
     texture.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
     return { canvas, texture };
@@ -88,12 +89,13 @@ export function QuranSpatialPanel({ presentation, comfort }: QuranSpatialPanelPr
   });
 
   return (
-    <mesh>
+    <mesh renderOrder={10}>
       <planeGeometry args={[panelSize.widthM, panelSize.heightM]} />
       <meshBasicMaterial
         ref={materialRef}
         map={canvasAndTexture.texture}
         transparent
+        side={THREE.DoubleSide}
         toneMapped={false}
         depthWrite={false}
       />

@@ -1,6 +1,7 @@
 import type { PresentationState, SpatialComfortSettings } from "@ruyah/protocol";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { XR, useXR, type XRStore } from "@react-three/xr";
+import { useEffect } from "react";
 import { QuranSpatialPanel } from "./QuranSpatialPanel.js";
 import { SanctuaryEnvironment } from "./SanctuaryEnvironment.js";
 import { SpatialAnchoringRig } from "./SpatialAnchoringRig.js";
@@ -23,6 +24,26 @@ function FrameTimingProbe({ onFrameSample }: { readonly onFrameSample?: (deltaMs
   return null;
 }
 
+/**
+ * R3F defaults to camera.lookAt(0, 0, 0), which pitches a standing eye-level
+ * camera at [0, 1.55, 0] straight down at the floor. Reset to natural level
+ * forward gaze (-Z) when not driven by an active WebXR headset pose.
+ */
+function LevelGazeInitializer() {
+  const { camera } = useThree();
+  const mode = useXR((s) => s.mode);
+
+  useEffect(() => {
+    if (mode == null) {
+      camera.position.set(0, 1.55, 0);
+      camera.rotation.set(0, 0, 0);
+      camera.updateMatrixWorld();
+    }
+  }, [camera, mode]);
+
+  return null;
+}
+
 function InnerXrScene({
   presentation,
   comfort,
@@ -35,6 +56,7 @@ function InnerXrScene({
 
   return (
     <>
+      <LevelGazeInitializer />
       <FrameTimingProbe onFrameSample={onFrameSample} />
       <SanctuaryEnvironment enabled={enableSanctuary && !isPassthroughAr} />
       <SpatialAnchoringRig settings={comfort} recenterNonce={recenterNonce}>
@@ -48,7 +70,12 @@ export function XrScene(props: XrSceneProps) {
   return (
     <Canvas
       camera={{ position: [0, 1.55, 0], fov: 62, near: 0.1, far: 40 }}
-      gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
+      gl={{
+        alpha: true,
+        antialias: true,
+        preserveDrawingBuffer: true,
+        powerPreference: "high-performance",
+      }}
       style={{ width: "100%", height: "100%", background: "transparent" }}
     >
       <XR store={props.xrStore}>

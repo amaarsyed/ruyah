@@ -8,7 +8,7 @@ import { OnboardingFlow } from "./components/OnboardingFlow";
 import { useRuyahStore } from "./store/useRuyahStore";
 import "./styles/ruyah.css";
 
-const xrStore = createXRStore();
+const xrStore = createXRStore({ emulate: false });
 
 const MODE_ORDER = ["ambient", "follow-along", "translation"] as const;
 
@@ -55,14 +55,18 @@ export function App() {
 
   const handleEnterXr = async (kind: "ar" | "vr") => {
     await startSession("spatial-xr");
+    const sessionMode = kind === "ar" ? "immersive-ar" : "immersive-vr";
     try {
-      if (kind === "ar") {
-        await xrStore.enterAR();
-      } else {
-        await xrStore.enterVR();
+      const xr = navigator.xr;
+      if (xr && (await xr.isSessionSupported(sessionMode))) {
+        if (kind === "ar") {
+          await xrStore.enterAR();
+        } else {
+          await xrStore.enterVR();
+        }
       }
     } catch {
-      // Desktop browsers without WebXR hardware remain gracefully in the 3D spatial preview
+      // Desktop browsers without WebXR hardware remain cleanly in the live 3D spatial preview
     }
   };
 
