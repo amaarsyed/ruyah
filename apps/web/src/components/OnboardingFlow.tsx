@@ -2,12 +2,25 @@ import type { DisplayPreference, PresentationMode, TranslationId } from "@ruyah/
 import { useState } from "react";
 import { DEMO_TRACES } from "../demo-traces";
 import { useRuyahStore, type InferenceSource } from "../store/useRuyahStore";
+import { HomeSpatialPreview } from "./HomeSpatialPreview";
 import { InstallAppButton } from "./InstallAppButton";
+import { LivingPixelMark } from "./LivingPixelMark";
 
 export interface OnboardingFlowProps {
   readonly onEnterXr: (kind: "ar" | "vr") => Promise<void>;
   readonly onEnterDesktop: () => Promise<void>;
 }
+
+const MODE_CARDS: ReadonlyArray<{
+  readonly id: PresentationMode;
+  readonly index: string;
+  readonly label: string;
+  readonly caption: string;
+}> = [
+  { id: "ambient", index: "01", label: "AMBIENT", caption: "Single ayah · minimal AR" },
+  { id: "follow-along", index: "02", label: "FOLLOW-ALONG", caption: "Prev · current · upcoming" },
+  { id: "translation", index: "03", label: "TRANSLATION", caption: "Meaning-first · Arabic above" },
+];
 
 export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProps) {
   const {
@@ -27,11 +40,14 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
     setMode,
     setDisplayPreference,
     setTranslationId,
+    getPreviewContext,
   } = useRuyahStore();
 
-  const [showComfort, setShowComfort] = useState(false);
+  const [showCustomize, setShowCustomize] = useState(false);
   const [busy, setBusy] = useState(false);
   const [launchError, setLaunchError] = useState<string | null>(null);
+
+  const previewWindow = quranReady ? getPreviewContext(presentation.translationId) : null;
 
   const launch = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -45,209 +61,89 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
     }
   };
 
+  const handleTryDemo = async () => {
+    setInferenceSource("demo-playback");
+    await launch(() => onEnterXr("vr"));
+  };
+
+  const sourceSummary =
+    inferenceSource === "browser-worker"
+      ? "MIC"
+      : inferenceSource === "companion-ws"
+        ? "COMPANION WS"
+        : "DEMO REPLAY";
+  const transSummary =
+    presentation.displayPreference === "arabic-only"
+      ? "ARABIC ONLY"
+      : presentation.translationId === "en-saheeh"
+        ? "SAHEEH"
+        : "PICKTHALL";
+
   return (
-    <main className="onboarding-shell">
+    <main className={`onboarding-shell ${comfort.reducedMotion ? "reduced-motion" : ""}`}>
       <section className="onboarding-card">
-        <div className="brand-header">
+        <span className="corner-pip corner-tl" aria-hidden="true" />
+        <span className="corner-pip corner-tr" aria-hidden="true" />
+        <span className="corner-pip corner-bl" aria-hidden="true" />
+        <span className="corner-pip corner-br" aria-hidden="true" />
+
+        <header className="home-topbar">
           <div className="brand-mark-row">
-            <img src="/icons/ruyah-logo.png" alt="Ruyah logo" className="brand-logo" />
+            <LivingPixelMark reducedMotion={comfort.reducedMotion} />
+            <span dir="rtl" lang="ar" className="brand-arabic-name">
+              رؤية
+            </span>
           </div>
+          <div className="status-chip" role="status">
+            <span
+              className={`pixel-pip ${quranReady ? "pixel-pip-ready" : "pixel-pip-loading"}`}
+              aria-hidden="true"
+            />
+            <span className="mono-tag">
+              {quranReady ? "OFFLINE · 6,236 AYAHS" : "LOADING DATASET…"}
+            </span>
+          </div>
+        </header>
+
+        <div className="brand-header">
           <h1 className="brand-title">Follow and understand live Qur&apos;an recitation.</h1>
           <p className="brand-subtitle">
-            An offline-first spatial companion for listening, learning, and recitation gatherings.
-            Once recitation begins, Ruyah stays hands-free.
+            Hands-free spatial subtitles for listening, learning, and gatherings. Strictly
+            on-device recognition.
           </p>
         </div>
 
-        <div className="config-grid">
-          <div className="config-group">
-            <label className="config-label">Presentation Mode</label>
-            <div className="segmented-row">
-              {(
-                [
-                  ["ambient", "Ambient"],
-                  ["follow-along", "Follow-Along"],
-                  ["translation", "Translation"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`seg-btn ${presentation.mode === id ? "seg-btn-active" : ""}`}
-                  onClick={() => setMode(id as PresentationMode)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
+        <HomeSpatialPreview
+          mode={presentation.mode}
+          displayPreference={presentation.displayPreference}
+          previousAyah={previewWindow?.previous ?? null}
+          currentAyah={previewWindow?.current ?? null}
+          nextAyah={previewWindow?.next ?? null}
+          reducedMotion={comfort.reducedMotion}
+        />
 
-          <div className="config-group">
-            <label className="config-label">Text &amp; Translation</label>
-            <div className="segmented-row">
-              {(
-                [
-                  ["both", "Arabic + English"],
-                  ["arabic-only", "Arabic Only"],
-                  ["translation-only", "Translation Only"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`seg-btn ${presentation.displayPreference === id ? "seg-btn-active" : ""}`}
-                  onClick={() => setDisplayPreference(id as DisplayPreference)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className="segmented-row" style={{ marginTop: 8 }}>
-              {(
-                [
-                  ["en-saheeh", "Saheeh International"],
-                  ["en-pickthall", "Pickthall (Public Domain)"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`seg-btn ${presentation.translationId === id ? "seg-btn-active" : ""}`}
-                  onClick={() => setTranslationId(id as TranslationId)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="config-group">
-            <label className="config-label">Recognition Engine Source</label>
-            <div className="segmented-row">
-              {(
-                [
-                  ["browser-worker", "On-Device Mic (Tilawa v2)"],
-                  ["companion-ws", "Laptop Companion WS"],
-                  ["demo-playback", "Demo Replay (No Mic)"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`seg-btn ${inferenceSource === id ? "seg-btn-active" : ""}`}
-                  onClick={() => setInferenceSource(id as InferenceSource)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            {inferenceSource === "companion-ws" && (
-              <input
-                type="text"
-                value={companionUrl}
-                onChange={(e) => setCompanionUrl(e.target.value)}
-                placeholder="ws://192.168.1.x:8787"
-                className="text-input"
-                aria-label="Companion WebSocket URL"
-              />
-            )}
-
-            {inferenceSource === "demo-playback" && (
-              <select
-                value={selectedTraceId}
-                onChange={(e) => setSelectedTraceId(e.target.value)}
-                className="text-input"
-                aria-label="Deterministic demo recitation"
+        <div className="mode-grid" role="radiogroup" aria-label="Presentation Mode">
+          {MODE_CARDS.map((card) => {
+            const active = presentation.mode === card.id;
+            return (
+              <button
+                key={card.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                className={`mode-cell ${active ? "mode-cell-active" : ""}`}
+                onClick={() => setMode(card.id)}
               >
-                {DEMO_TRACES.map((trace) => (
-                  <option key={trace.id} value={trace.id}>
-                    {trace.name} — {trace.description}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
+                <span className="mode-cell-head">
+                  <span className={`mode-pip ${active ? "mode-pip-active" : ""}`} aria-hidden="true" />
+                  <span className="mono-tag mode-index">{card.index}</span>
+                  <span className="mono-tag mode-name">{card.label}</span>
+                </span>
+                <span className="mode-caption">{card.caption}</span>
+              </button>
+            );
+          })}
         </div>
-
-        <button type="button" className="link-toggle" onClick={() => setShowComfort((v) => !v)}>
-          {showComfort ? "Hide" : "Adjust"} spatial comfort &amp; accessibility
-        </button>
-
-        {showComfort && (
-          <div className="comfort-drawer">
-            <div className="comfort-row">
-              <span>Anchoring</span>
-              <div className="segmented-row">
-                <button
-                  type="button"
-                  className={`seg-btn ${comfort.anchoringMode === "soft-follow" ? "seg-btn-active" : ""}`}
-                  onClick={() => updateComfort({ anchoringMode: "soft-follow" })}
-                >
-                  Soft Head-Follow
-                </button>
-                <button
-                  type="button"
-                  className={`seg-btn ${comfort.anchoringMode === "world-locked" ? "seg-btn-active" : ""}`}
-                  onClick={() => updateComfort({ anchoringMode: "world-locked" })}
-                >
-                  World-Locked
-                </button>
-              </div>
-            </div>
-            <label className="comfort-slider">
-              <span>Distance ({comfort.distanceM.toFixed(2)} m)</span>
-              <input
-                type="range"
-                min="1.2"
-                max="2.5"
-                step="0.05"
-                value={comfort.distanceM}
-                onChange={(e) => updateComfort({ distanceM: Number(e.target.value) })}
-              />
-            </label>
-            <label className="comfort-slider">
-              <span>Vertical offset ({comfort.verticalOffsetDeg}°)</span>
-              <input
-                type="range"
-                min="-20"
-                max="0"
-                step="1"
-                value={comfort.verticalOffsetDeg}
-                onChange={(e) => updateComfort({ verticalOffsetDeg: Number(e.target.value) })}
-              />
-            </label>
-            <label className="comfort-slider">
-              <span>Overlay scale ({Math.round(comfort.scale * 100)}%)</span>
-              <input
-                type="range"
-                min="0.75"
-                max="1.4"
-                step="0.05"
-                value={comfort.scale}
-                onChange={(e) => updateComfort({ scale: Number(e.target.value) })}
-              />
-            </label>
-            <div className="checkbox-row">
-              <label>
-                <input
-                  type="checkbox"
-                  checked={enableSanctuary}
-                  onChange={(e) => setEnableSanctuary(e.target.checked)}
-                />
-                <span>Quiet twilight sanctuary in VR</span>
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={comfort.reducedMotion}
-                  onChange={(e) => updateComfort({ reducedMotion: e.target.checked })}
-                />
-                <span>Reduced motion</span>
-              </label>
-            </div>
-          </div>
-        )}
 
         {(quranError || launchError) && (
           <p className="error-banner" role="alert">
@@ -262,7 +158,8 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
             disabled={busy || !quranReady}
             onClick={() => void launch(() => onEnterXr("ar"))}
           >
-            Enter Passthrough (Meta Quest AR)
+            <span className="cta-pip" aria-hidden="true" />
+            <span>ENTER PASSTHROUGH (AR)</span>
           </button>
           <button
             type="button"
@@ -270,7 +167,7 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
             disabled={busy || !quranReady}
             onClick={() => void launch(() => onEnterXr("vr"))}
           >
-            Enter Immersive VR
+            IMMERSIVE VR
           </button>
           <button
             type="button"
@@ -278,18 +175,211 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
             disabled={busy || !quranReady}
             onClick={() => void launch(onEnterDesktop)}
           >
-            Open Desktop Companion
+            DESKTOP
           </button>
           <InstallAppButton />
         </div>
 
+        <div className="customize-strip">
+          <button
+            type="button"
+            className="customize-toggle"
+            aria-expanded={showCustomize}
+            onClick={() => setShowCustomize((v) => !v)}
+          >
+            <span className="mono-tag">{showCustomize ? "[ − ] HIDE SETTINGS" : "[ + ] CUSTOMIZE"}</span>
+            <span className="mono-tag mono-tag-muted">
+              {sourceSummary} · {transSummary} · {comfort.distanceM.toFixed(2)}M
+            </span>
+          </button>
+          <button
+            type="button"
+            className="demo-quick-btn"
+            disabled={busy || !quranReady}
+            onClick={() => void handleTryDemo()}
+          >
+            TRY DEMO
+          </button>
+        </div>
+
+        {showCustomize && (
+          <div className="comfort-drawer">
+            <div className="config-group">
+              <label className="config-label">TEXT &amp; TRANSLATION</label>
+              <div className="segmented-row">
+                {(
+                  [
+                    ["both", "ARABIC + ENGLISH"],
+                    ["arabic-only", "ARABIC ONLY"],
+                    ["translation-only", "TRANSLATION ONLY"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`seg-btn ${presentation.displayPreference === id ? "seg-btn-active" : ""}`}
+                    onClick={() => setDisplayPreference(id as DisplayPreference)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className="segmented-row" style={{ marginTop: 8 }}>
+                {(
+                  [
+                    ["en-saheeh", "SAHEEH INTERNATIONAL"],
+                    ["en-pickthall", "PICKTHALL (PUBLIC DOMAIN)"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`seg-btn ${presentation.translationId === id ? "seg-btn-active" : ""}`}
+                    onClick={() => setTranslationId(id as TranslationId)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="config-group">
+              <label className="config-label">RECOGNITION SOURCE</label>
+              <div className="segmented-row">
+                {(
+                  [
+                    ["browser-worker", "ON-DEVICE MIC (TILAWA V2)"],
+                    ["companion-ws", "LAPTOP COMPANION WS"],
+                    ["demo-playback", "DEMO REPLAY (NO MIC)"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`seg-btn ${inferenceSource === id ? "seg-btn-active" : ""}`}
+                    onClick={() => setInferenceSource(id as InferenceSource)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {inferenceSource === "companion-ws" && (
+                <input
+                  type="text"
+                  value={companionUrl}
+                  onChange={(e) => setCompanionUrl(e.target.value)}
+                  placeholder="ws://192.168.1.x:8787"
+                  className="text-input"
+                  aria-label="Companion WebSocket URL"
+                />
+              )}
+
+              {inferenceSource === "demo-playback" && (
+                <select
+                  value={selectedTraceId}
+                  onChange={(e) => setSelectedTraceId(e.target.value)}
+                  className="text-input"
+                  aria-label="Deterministic demo recitation"
+                >
+                  {DEMO_TRACES.map((trace) => (
+                    <option key={trace.id} value={trace.id}>
+                      {trace.name} — {trace.description}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            <div className="config-group">
+              <label className="config-label">SPATIAL COMFORT &amp; ACCESSIBILITY</label>
+              <div className="comfort-row">
+                <span className="mono-tag mono-tag-muted">ANCHORING</span>
+                <div className="segmented-row">
+                  <button
+                    type="button"
+                    className={`seg-btn ${comfort.anchoringMode === "soft-follow" ? "seg-btn-active" : ""}`}
+                    onClick={() => updateComfort({ anchoringMode: "soft-follow" })}
+                  >
+                    SOFT HEAD-FOLLOW
+                  </button>
+                  <button
+                    type="button"
+                    className={`seg-btn ${comfort.anchoringMode === "world-locked" ? "seg-btn-active" : ""}`}
+                    onClick={() => updateComfort({ anchoringMode: "world-locked" })}
+                  >
+                    WORLD-LOCKED
+                  </button>
+                </div>
+              </div>
+              <label className="comfort-slider">
+                <span className="mono-tag mono-tag-muted">
+                  DISTANCE ({comfort.distanceM.toFixed(2)} M)
+                </span>
+                <input
+                  type="range"
+                  className="pixel-range"
+                  min="1.2"
+                  max="2.5"
+                  step="0.05"
+                  value={comfort.distanceM}
+                  onChange={(e) => updateComfort({ distanceM: Number(e.target.value) })}
+                />
+              </label>
+              <label className="comfort-slider">
+                <span className="mono-tag mono-tag-muted">
+                  VERTICAL OFFSET ({comfort.verticalOffsetDeg}°)
+                </span>
+                <input
+                  type="range"
+                  className="pixel-range"
+                  min="-20"
+                  max="0"
+                  step="1"
+                  value={comfort.verticalOffsetDeg}
+                  onChange={(e) => updateComfort({ verticalOffsetDeg: Number(e.target.value) })}
+                />
+              </label>
+              <label className="comfort-slider">
+                <span className="mono-tag mono-tag-muted">
+                  OVERLAY SCALE ({Math.round(comfort.scale * 100)}%)
+                </span>
+                <input
+                  type="range"
+                  className="pixel-range"
+                  min="0.75"
+                  max="1.4"
+                  step="0.05"
+                  value={comfort.scale}
+                  onChange={(e) => updateComfort({ scale: Number(e.target.value) })}
+                />
+              </label>
+              <div className="checkbox-row">
+                <label className="pixel-check">
+                  <input
+                    type="checkbox"
+                    checked={enableSanctuary}
+                    onChange={(e) => setEnableSanctuary(e.target.checked)}
+                  />
+                  <span>Quiet twilight sanctuary in VR</span>
+                </label>
+                <label className="pixel-check">
+                  <input
+                    type="checkbox"
+                    checked={comfort.reducedMotion}
+                    onChange={(e) => updateComfort({ reducedMotion: e.target.checked })}
+                  />
+                  <span>Reduced motion</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        )}
+
         <footer className="privacy-footer">
-          <span>
-            {quranReady
-              ? "Canonical Uthmani dataset ready (6,236 ayahs · offline-first)."
-              : "Loading canonical Qur'an dataset…"}
+          <span className="mono-tag mono-tag-muted">
+            ON-DEVICE MICROPHONE ONLY · NO RECORDINGS STORED · SHIFT+D INSPECTOR
           </span>
-          <span>Microphone stays strictly on-device. No recordings are stored or uploaded.</span>
         </footer>
       </section>
     </main>

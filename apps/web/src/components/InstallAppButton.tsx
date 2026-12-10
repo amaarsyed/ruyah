@@ -50,7 +50,7 @@ export function InstallAppButton() {
 
   return (
     <button type="button" className="secondary-cta install-cta" onClick={() => void handleInstall()}>
-      Install Ruyah App
+      INSTALL APP
     </button>
   );
 }
