@@ -29,13 +29,15 @@ const MAX_PENDING_AUDIO_CHUNKS = 24;
 
 let tilawa: Tilawa | null = null;
 let session: TilawaSession | null = null;
-let unsubscribe: (() => void) | null = null;
+let sessionGeneration = 0;
 let paused = false;
 let sequence = 0;
 let processing = false;
+let disposed = false;
 const pendingQueue: Array<{ samples: Float32Array; sampleRate: number }> = [];
 
 function post(msg: WorkerOutMessage): void {
+  if (disposed) return;
   self.postMessage(msg);
 }
 
@@ -43,15 +45,117 @@ function nextSeq(): number {
   return ++sequence;
 }
 
-async function drainQueue(): Promise<void> {
-  if (processing || !session || paused) return;
-  processing = true;
+function isBenignSessionEndError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  return (
+    err.name === "SessionEndedError" ||
+    err.message.includes("session ended") ||
+    err.message.includes("was disposed") ||
+    err.message.includes("after the session")
+  );
+}
+
+/**
+ * Sanitizes incoming PCM frames so NaN/Infinity or malformed buffers from
+ * constrained headset microphones can never crash Fbank or ONNX Runtime.
+ */
+function sanitizeSamples(samples: Float32Array): Float32Array | null {
+  if (!(samples instanceof Float32Array) || samples.length === 0) return null;
+  for (let i = 0; i < samples.length; i++) {
+    const v = samples[i]!;
+    if (!Number.isFinite(v)) {
+      samples[i] = 0;
+    } else if (v > 1) {
+      samples[i] = 1;
+    } else if (v < -1) {
+      samples[i] = -1;
+    }
+  }
+  return samples;
+}
+
+function createSafeStorage() {
+  if (typeof caches === "undefined") return undefined;
   try {
-    while (pendingQueue.length > 0 && session && !paused) {
+    const base = cacheStorage();
+    return {
+      async get(k: string) {
+        try {
+          return await base.get(k);
+        } catch {
+          return null;
+        }
+      },
+      async put(k: string, b: Uint8Array) {
+        try {
+          await base.put(k, b);
+        } catch {
+          // Ignore quota or private-browsing Cache API errors gracefully
+        }
+      },
+      async delete(k: string) {
+        try {
+          await base.delete(k);
+        } catch {
+          // Ignore
+        }
+      },
+      async keys() {
+        try {
+          return await base.keys();
+        } catch {
+          return [];
+        }
+      },
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+// Guard the worker thread so uncaught async rejections or transient microtask errors
+// are reported cleanly instead of killing the worker silently.
+self.addEventListener("error", (ev: ErrorEvent) => {
+  ev.preventDefault();
+  post({
+    type: "error",
+    message: ev.message || "Unhandled Tilawa worker error",
+    recoverable: true,
+  });
+});
+
+self.addEventListener("unhandledrejection", (ev: PromiseRejectionEvent) => {
+  ev.preventDefault();
+  if (isBenignSessionEndError(ev.reason)) return;
+  const message =
+    ev.reason instanceof Error ? ev.reason.message : String(ev.reason ?? "Unhandled rejection");
+  post({
+    type: "error",
+    message,
+    recoverable: true,
+  });
+});
+
+async function drainQueue(): Promise<void> {
+  if (processing || !session || paused || disposed) return;
+  processing = true;
+  const activeSession = session;
+  const activeGen = sessionGeneration;
+  try {
+    while (
+      pendingQueue.length > 0 &&
+      session === activeSession &&
+      sessionGeneration === activeGen &&
+      !paused &&
+      !disposed
+    ) {
       const next = pendingQueue.shift();
       if (!next) break;
       const t0 = performance.now();
-      const events = await session.pushAudio(next.samples, next.sampleRate);
+      const events = await activeSession.pushAudio(next.samples, next.sampleRate);
+      if (session !== activeSession || sessionGeneration !== activeGen || disposed) {
+        break;
+      }
       const inferMs = performance.now() - t0;
       for (const ev of events) {
         const normalized = normalizeTilawaEvent(ev, {
@@ -65,6 +169,9 @@ async function drainQueue(): Promise<void> {
       }
     }
   } catch (err) {
+    if (isBenignSessionEndError(err) || sessionGeneration !== activeGen || disposed) {
+      return;
+    }
     post({
       type: "error",
       message: err instanceof Error ? err.message : String(err),
@@ -72,16 +179,26 @@ async function drainQueue(): Promise<void> {
     });
   } finally {
     processing = false;
+    // If more frames arrived while winding down and the session is still live, keep draining
+    if (pendingQueue.length > 0 && session && !paused && !disposed) {
+      void drainQueue();
+    }
   }
 }
 
 self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
   const msg = event.data;
+  if (!msg || disposed) return;
   try {
     switch (msg.type) {
       case "init": {
+        if (tilawa) {
+          post({ type: "initialized" });
+          return;
+        }
         const initStart = performance.now();
         let sawFromCache = false;
+        const safeStorage = createSafeStorage();
         // Pass empty string wasmPaths by default so @tilawa/core/web does not override
         // onnxruntime-web's embedded bundle with https://tilawa.dev/v2/runtime/ort/<ortVersion>/
         // (which 404s for onnxruntime-web 1.31.1 and breaks offline/COEP).
@@ -90,7 +207,7 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
           models: "v2",
           providers: msg.providers,
           wasmPaths: msg.wasmPaths ?? "",
-          storage: cacheStorage(),
+          ...(safeStorage ? { storage: safeStorage } : {}),
           ...(msg.assetBase ? { assetBase: msg.assetBase } : {}),
           onProgress: (p) => {
             if (p.fromCache) sawFromCache = true;
@@ -122,26 +239,29 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
 
       case "start": {
         if (!tilawa) throw new Error("Tilawa engine not initialized");
+        sessionGeneration++;
+        pendingQueue.length = 0;
         if (session) {
-          unsubscribe?.();
-          await session.end().catch(() => {});
-          session.dispose();
+          const prev = session;
+          session = null;
+          await prev.end().catch(() => {});
+          prev.dispose();
         }
         paused = false;
-        pendingQueue.length = 0;
         session = tilawa.startFreeRecitation();
-        // Events from pushAudio are handled directly in drainQueue to attach exact inferenceDurationMs
-        unsubscribe = () => {};
         break;
       }
 
       case "audio": {
         if (!session || paused) return;
+        if (!Number.isFinite(msg.sampleRate) || msg.sampleRate <= 0) return;
+        const clean = sanitizeSamples(msg.samples);
+        if (!clean) return;
         if (pendingQueue.length >= MAX_PENDING_AUDIO_CHUNKS) {
           // Drop oldest frame under backpressure to keep live latency bounded
           pendingQueue.shift();
         }
-        pendingQueue.push({ samples: msg.samples, sampleRate: msg.sampleRate });
+        pendingQueue.push({ samples: clean, sampleRate: msg.sampleRate });
         void drainQueue();
         break;
       }
@@ -166,33 +286,36 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
       }
 
       case "stop": {
+        sessionGeneration++;
         pendingQueue.length = 0;
         if (session) {
-          unsubscribe?.();
-          unsubscribe = null;
-          await session.end().catch(() => {});
-          session.dispose();
+          const prev = session;
           session = null;
+          await prev.end().catch(() => {});
+          prev.dispose();
         }
         break;
       }
 
       case "dispose": {
+        disposed = true;
+        sessionGeneration++;
         pendingQueue.length = 0;
         if (session) {
-          unsubscribe?.();
-          unsubscribe = null;
-          session.dispose();
+          const prev = session;
           session = null;
+          prev.dispose();
         }
         if (tilawa) {
-          await tilawa.dispose();
+          const prevEngine = tilawa;
           tilawa = null;
+          await prevEngine.dispose().catch(() => {});
         }
         break;
       }
     }
   } catch (err) {
+    if (isBenignSessionEndError(err) || disposed) return;
     post({
       type: "error",
       message: err instanceof Error ? err.message : String(err),
