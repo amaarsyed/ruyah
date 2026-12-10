@@ -1,17 +1,21 @@
-import { XrScene } from "@ruyah/spatial";
+import { XrScene, type SpatialSplashFrameRenderer } from "@ruyah/spatial";
 import { createXRStore } from "@react-three/xr";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityLiveRegion } from "./components/AccessibilityLiveRegion";
 import { DesktopPresentationView } from "./components/DesktopPresentationView";
 import { DeveloperInspector } from "./components/DeveloperInspector";
 import { OnboardingFlow } from "./components/OnboardingFlow";
+import { createRenderer, type RuyahRenderer } from "./launch/canvas";
 import { LaunchSplash } from "./launch/LaunchSplash";
+import { GRID_H, GRID_W, INTRO_END } from "./launch/ruyah";
 import { useRuyahStore } from "./store/useRuyahStore";
 import "./styles/ruyah.css";
 
 const xrStore = createXRStore({ emulate: false });
 
 const MODE_ORDER = ["ambient", "follow-along", "translation"] as const;
+const XR_HOLD_AFTER_READY = 0.75;
+const XR_REDUCED_MOTION_HOLD = 1.0;
 
 export function App() {
   const {
@@ -35,6 +39,8 @@ export function App() {
   } = useRuyahStore();
 
   const [splashDone, setSplashDone] = useState(false);
+  const [xrSplashDone, setXrSplashDone] = useState(true);
+  const xrRendererCache = useRef<WeakMap<HTMLCanvasElement, RuyahRenderer>>(new WeakMap());
 
   useEffect(() => {
     void bootstrapQuran();
@@ -58,12 +64,52 @@ export function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [surface, triggerRecenter, setMode, exitSession, setInspectorOpen]);
 
+  const renderSpatialSplashFrame: SpatialSplashFrameRenderer = useCallback(
+    (canvas, elapsedSec, initDoneAtSec, reducedMotion) => {
+      let renderer = xrRendererCache.current.get(canvas);
+      if (!renderer) {
+        renderer = createRenderer(canvas, GRID_W, GRID_H, { transparent: true });
+        xrRendererCache.current.set(canvas, renderer);
+      }
+      if (reducedMotion) {
+        renderer.finalFrame();
+        return initDoneAtSec !== null && elapsedSec >= XR_REDUCED_MOTION_HOLD;
+      }
+      renderer.renderLive(elapsedSec, initDoneAtSec);
+      return (
+        initDoneAtSec !== null &&
+        elapsedSec >= Math.max(initDoneAtSec, INTRO_END) + XR_HOLD_AFTER_READY
+      );
+    },
+    [],
+  );
+
+  const xrSessionReady =
+    presentation.runtimeState !== "UNINITIALIZED" &&
+    presentation.runtimeState !== "INITIALIZING";
+
+  const xrLaunchSplash = useMemo(
+    () => ({
+      active: !xrSplashDone,
+      ready: xrSessionReady,
+      renderFrame: renderSpatialSplashFrame,
+      onDone: () => setXrSplashDone(true),
+    }),
+    [xrSplashDone, xrSessionReady, renderSpatialSplashFrame],
+  );
+
   const handleEnterXr = async (kind: "ar" | "vr") => {
-    await startSession("spatial-xr");
+    setXrSplashDone(false);
+    // Start session initialization immediately (mounts <XrScene> and prepares mic in user gesture)
+    const sessionPromise = startSession("spatial-xr");
+
+    // Request WebXR session immediately on the next animation frame while user activation is fresh,
+    // so Quest Passthrough enters right away and displays the transparent 3D launch splash while loading.
     const sessionMode = kind === "ar" ? "immersive-ar" : "immersive-vr";
     try {
       const xr = navigator.xr;
       if (xr && (await xr.isSessionSupported(sessionMode))) {
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
         if (kind === "ar") {
           await xrStore.enterAR();
         } else {
@@ -73,6 +119,8 @@ export function App() {
     } catch {
       // Desktop browsers without WebXR hardware remain cleanly in the live 3D spatial preview
     }
+
+    await sessionPromise;
   };
 
   return (
@@ -86,7 +134,7 @@ export function App() {
         />
       )}
 
-      {surface === "onboarding" && (
+      {splashDone && surface === "onboarding" && (
         <OnboardingFlow onEnterXr={handleEnterXr} onEnterDesktop={() => startSession("desktop")} />
       )}
 
@@ -97,6 +145,7 @@ export function App() {
           comfort={comfort}
           recenterNonce={recenterNonce}
           enableSanctuary={enableSanctuary}
+          launchSplash={xrLaunchSplash}
           onFrameSample={recordXrFrameSample}
         />
       )}
@@ -110,7 +159,7 @@ export function App() {
         />
       )}
 
-      {loadingProgress && (
+      {loadingProgress && xrSplashDone && (
         <div className="progress-overlay">
           Loading {loadingProgress.stage}: {Math.round(loadingProgress.fraction * 100)}%
           {loadingProgress.fromCache ? " (offline cache)" : ""}
