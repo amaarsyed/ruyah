@@ -271,6 +271,11 @@ body,
   height: 10px;
   border-radius: 999px;
   background: var(--sage);
+  transition: box-shadow 120ms ease, background-color 180ms ease;
+}
+
+.status-dot-hearing {
+  background: var(--emerald);
 }
 
 .status-dot-warn {

@@ -28,10 +28,11 @@ export interface ReconcilerPolicy {
 export const DEFAULT_RECONCILER_POLICY: ReconcilerPolicy = {
   maxClockSkewMs: 150,
   minAcquireConfirmations: 2,
-  immediateLockConfidence: 0.85,
+  // Calibrated to @tilawa/core v2 `confidence = fit * separation` (where minLockConfidence = 0.08)
+  immediateLockConfidence: 0.08,
   minJumpConfirmations: 3,
   minRepeatConfirmations: 2,
-  minReliableConfidence: 0.45,
+  minReliableConfidence: 0.08,
   silenceHoldMs: 6_000,
   resyncTimeoutMs: 15_000,
 };
@@ -230,8 +231,7 @@ export class TemporalReconciler {
     if (!this.lastConfirmed) {
       const immediateLock =
         event.trackerState === "locked" &&
-        pos.confidence !== undefined &&
-        pos.confidence >= this.policy.immediateLockConfidence;
+        (pos.confidence === undefined || pos.confidence >= this.policy.immediateLockConfidence);
       const count = this.updateSpeculative(pos);
       if (immediateLock || count >= this.policy.minAcquireConfirmations) {
         this.lastConfirmed = pos;

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   BoundedAudioFrameQueue,
+  DEFAULT_NATIVE_CAPTURE_SAMPLES,
   SharedPcmRingBuffer,
   TARGET_SAMPLE_RATE,
+  buildAudioWorkletProcessorSource,
   computeRmsDbfs,
   downmixToMono,
   resampleToTargetRate,
@@ -57,5 +59,49 @@ describe("Audio Pipeline — 16 kHz Resampling & Bounded Queues", () => {
     expect(written).toBe(5);
     expect(ring.droppedSamples).toBe(2);
     expect(Array.from(ring.read(10))).toEqual([3, 4, 5, 6, 7, 8, 9]);
+  });
+
+  it("accumulates 128-frame AudioWorklet blocks losslessly without dropping samples", () => {
+    const src = buildAudioWorkletProcessorSource(TARGET_SAMPLE_RATE, DEFAULT_NATIVE_CAPTURE_SAMPLES);
+    const emitted: Array<{ samples: Float32Array; sampleRate: number; rmsDbfs: number }> = [];
+
+    class MockWorkletProcessor {
+      port = {
+        onmessage: null as ((ev: { data: unknown }) => void) | null,
+        postMessage: (msg: { samples: Float32Array; sampleRate: number; rmsDbfs: number }) => {
+          emitted.push(msg);
+        },
+      };
+    }
+
+    let RegisteredCtor: (new () => { process(inputs: Float32Array[][]): boolean }) | null = null;
+    const fn = new Function(
+      "AudioWorkletProcessor",
+      "sampleRate",
+      "registerProcessor",
+      src,
+    );
+    fn(MockWorkletProcessor, 44_100, (_name: string, ctor: typeof RegisteredCtor) => {
+      RegisteredCtor = ctor;
+    });
+
+    expect(RegisteredCtor).not.toBeNull();
+    const proc = new RegisteredCtor!();
+
+    // Feed 16 blocks * 128 samples = 2,048 samples with a monotonic ramp
+    let counter = 0;
+    for (let b = 0; b < 16; b++) {
+      const block = new Float32Array(128);
+      for (let i = 0; i < 128; i++) {
+        block[i] = Math.sin((2 * Math.PI * 220 * counter++) / 44_100);
+      }
+      proc.process([[block]]);
+    }
+
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]!.sampleRate).toBe(44_100);
+    expect(emitted[0]!.samples).toHaveLength(2_048);
+    // Verify sample-exact continuity across 128-sample block boundary (index 127 -> 128)
+    expect(emitted[0]!.samples[128]).toBeCloseTo(Math.sin((2 * Math.PI * 220 * 128) / 44_100), 6);
   });
 });

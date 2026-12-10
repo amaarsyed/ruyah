@@ -179,17 +179,24 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
   },
 
   startSession: async (targetSurface) => {
-    if (!quranResolver) {
-      await get().bootstrapQuran();
-    }
-    if (!quranResolver) {
-      throw new Error(get().quranError ?? "Canonical Qur'an dataset unavailable");
-    }
+    const { inferenceSource } = get();
+    // Prepare AudioContext + getUserMedia synchronously inside the user's tap gesture
+    // before any async dataset/ONNX awaits expire transient user activation.
+    const preparedMic =
+      inferenceSource === "browser-worker" ? BrowserMicController.prepare() : null;
 
-    await get().exitSession();
-    telemetryCollector.reset();
+    try {
+      if (!quranResolver) {
+        await get().bootstrapQuran();
+      }
+      if (!quranResolver) {
+        throw new Error(get().quranError ?? "Canonical Qur'an dataset unavailable");
+      }
 
-    const { inferenceSource, companionUrl, selectedTraceId, presentation } = get();
+      await get().exitSession();
+      telemetryCollector.reset();
+
+      const { companionUrl, selectedTraceId, presentation } = get();
 
     let adapter: RecognitionAdapter;
     activePlayback = null;
@@ -231,11 +238,13 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
 
     set({ surface: targetSurface, loadingProgress: null, recentEvents: [] });
 
-    try {
       await orchestrator.initialize((progress) => {
         set({ loadingProgress: progress });
       });
       set({ loadingProgress: null });
+
+      // Start Tilawa free-recitation session BEFORE streaming mic chunks so zero onset frames are lost
+      await orchestrator.startListening();
 
       if (inferenceSource === "browser-worker") {
         micController = new BrowserMicController({
@@ -267,10 +276,11 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
             }
           },
         });
-        await micController.start();
+        await micController.start(preparedMic);
       }
-
-      await orchestrator.startListening();
+    } catch (err) {
+      preparedMic?.release();
+      throw err;
     } finally {
       set({ loadingProgress: null });
     }
