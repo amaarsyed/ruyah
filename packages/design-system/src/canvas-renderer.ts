@@ -118,6 +118,7 @@ function drawCalmWaitingState(
     RUYAH_PALETTE.hairlineBorder,
   );
 
+  const hearingVoice = state.audioActivityDbfs > -55;
   const label =
     state.runtimeState === "INITIALIZING"
       ? "Preparing on-device Qur'an engine…"
@@ -125,18 +126,32 @@ function drawCalmWaitingState(
         ? "Session paused"
         : state.runtimeState === "ERROR"
           ? state.errorMessage ?? "Recognition error"
-          : state.runtimeState === "ACQUIRING_POSITION"
-            ? "Listening · Identifying recitation…"
-            : "Listening quietly for recitation…";
+          : state.observedPosition !== null
+            ? "Recitation heard · Continue reciting to lock surah…"
+            : state.runtimeState === "ACQUIRING_POSITION" || hearingVoice
+              ? "Hearing your voice · Identifying recitation…"
+              : "Listening quietly for recitation…";
 
   ctx.save();
   ctx.direction = "ltr";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  // Subtle desaturated sage dot
+  // Voice-reactive emerald halo when speech energy is detected
+  const levelNorm = Math.max(0, Math.min(1, (state.audioActivityDbfs + 60) / 45));
+  if (levelNorm > 0.04 && state.runtimeState !== "ERROR" && state.runtimeState !== "PAUSED") {
+    ctx.fillStyle = RUYAH_PALETTE.activeWordGlow;
+    ctx.beginPath();
+    ctx.arc(width / 2, height / 2 - 44, 14 + levelNorm * 18, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   ctx.fillStyle =
-    state.runtimeState === "ERROR" ? RUYAH_PALETTE.warningAmber : RUYAH_PALETTE.accentSage;
+    state.runtimeState === "ERROR"
+      ? RUYAH_PALETTE.warningAmber
+      : hearingVoice || state.observedPosition !== null
+        ? RUYAH_PALETTE.activeWord
+        : RUYAH_PALETTE.accentSage;
   ctx.beginPath();
   ctx.arc(width / 2, height / 2 - 44, 9, 0, Math.PI * 2);
   ctx.fill();
@@ -152,7 +167,9 @@ function drawCalmWaitingState(
   ctx.font = `400 22px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
   ctx.fillStyle = RUYAH_PALETTE.secondaryText;
   ctx.fillText(
-    "Hands-free · Canonical Uthmani text appears automatically when recitation locks",
+    state.observedPosition !== null
+      ? "Shared openings (like Bismillāh) lock onto the surah as you recite into the next verse"
+      : "Hands-free · Recite any ayah continuously for ~2 seconds to lock canonical Uthmani text",
     width / 2,
     subY,
   );

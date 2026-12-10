@@ -51,6 +51,8 @@ export function DesktopPresentationView({
   const showTranslation = displayPreference !== "arabic-only";
 
   if (!currentAyah) {
+    const hearingVoice = presentation.audioActivityDbfs > -55;
+    const levelNorm = Math.max(0, Math.min(1, (presentation.audioActivityDbfs + 60) / 45));
     const statusText =
       presentation.runtimeState === "INITIALIZING"
         ? "Preparing offline Qur'an recognition engine…"
@@ -58,20 +60,38 @@ export function DesktopPresentationView({
           ? "Session paused"
           : presentation.runtimeState === "ERROR"
             ? presentation.errorMessage ?? "Unable to start recognition"
-            : presentation.runtimeState === "ACQUIRING_POSITION"
-              ? "Listening · Identifying recitation…"
-              : "Listening quietly for recitation…";
+            : presentation.observedPosition !== null
+              ? "Recitation heard · Continue reciting to lock surah…"
+              : presentation.runtimeState === "ACQUIRING_POSITION" || hearingVoice
+                ? "Hearing your voice · Identifying recitation…"
+                : "Listening quietly for recitation…";
+
+    const subtitleText =
+      presentation.observedPosition !== null
+        ? "Shared openings (like Bismillāh) lock onto the surah as you continue into the next verse."
+        : "Hands-free · Recite any ayah continuously for ~2 seconds to lock canonical Uthmani text.";
 
     return (
       <div className={`desktop-stage ${reducedMotion ? "reduced-motion" : ""}`}>
         <div className="calm-card waiting-card">
           <span
-            className={`status-dot ${presentation.runtimeState === "ERROR" ? "status-dot-warn" : ""}`}
+            className={`status-dot ${
+              presentation.runtimeState === "ERROR"
+                ? "status-dot-warn"
+                : hearingVoice || presentation.observedPosition !== null
+                  ? "status-dot-hearing"
+                  : ""
+            }`}
+            style={
+              !reducedMotion && levelNorm > 0.04
+                ? {
+                    boxShadow: `0 0 0 ${Math.round(4 + levelNorm * 12)}px rgba(109, 207, 159, 0.22)`,
+                  }
+                : undefined
+            }
           />
           <p className="waiting-title">{statusText}</p>
-          <p className="waiting-subtitle">
-            Hands-free · Canonical Uthmani text appears automatically when recitation locks.
-          </p>
+          <p className="waiting-subtitle">{subtitleText}</p>
         </div>
       </div>
     );

@@ -1,9 +1,18 @@
-import { buildAudioWorkletProcessorSource } from "./capture-worklet.js";
-import { DEFAULT_FRAME_SAMPLES, TARGET_SAMPLE_RATE } from "./resampler.js";
+import {
+  DEFAULT_NATIVE_CAPTURE_SAMPLES,
+  buildAudioWorkletProcessorSource,
+} from "./capture-worklet.js";
+import { TARGET_SAMPLE_RATE } from "./resampler.js";
 import type { AudioChunkFrame } from "./ring-buffer.js";
 import { BoundedAudioFrameQueue } from "./ring-buffer.js";
 
 export type MicState = "idle" | "requesting" | "active" | "paused" | "interrupted" | "error";
+
+export interface PreparedBrowserMic {
+  readonly context: AudioContext;
+  readonly streamPromise: Promise<MediaStream>;
+  release: () => void;
+}
 
 export interface BrowserMicOptions {
   readonly frameSamples?: number;
@@ -22,12 +31,51 @@ export class BrowserMicController {
   private stream: MediaStream | null = null;
   private sourceNode: MediaStreamAudioSourceNode | null = null;
   private workletNode: AudioWorkletNode | null = null;
+  private muteGainNode: GainNode | null = null;
   private workletBlobUrl: string | null = null;
   private state: MicState = "idle";
   readonly queue: BoundedAudioFrameQueue;
 
   constructor(private readonly options: BrowserMicOptions = {}) {
     this.queue = new BoundedAudioFrameQueue(options.queueCapacity ?? 32);
+  }
+
+  /**
+   * Call synchronously inside a click/tap user gesture before async ONNX initialization
+   * so browsers (Safari, Meta Quest Browser, Chrome) unlock the AudioContext and mic prompt.
+   */
+  static prepare(deviceId?: string): PreparedBrowserMic | null {
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      return null;
+    }
+    const context = new AudioContext();
+    void context.resume().catch(() => {});
+    const audioConstraints: MediaTrackConstraints = {
+      channelCount: 1,
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false,
+      ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+    };
+    const streamPromise = navigator.mediaDevices.getUserMedia({
+      audio: audioConstraints,
+      video: false,
+    });
+    streamPromise.catch(() => {});
+    let released = false;
+    return {
+      context,
+      streamPromise,
+      release: () => {
+        if (released) return;
+        released = true;
+        void streamPromise.then(
+          (s) => s.getTracks().forEach((t) => t.stop()),
+          () => {},
+        );
+        void context.close().catch(() => {});
+      },
+    };
   }
 
   get currentState(): MicState {
@@ -39,27 +87,34 @@ export class BrowserMicController {
     this.options.onStateChange?.(next, reason);
   }
 
-  async start(): Promise<void> {
+  async start(prepared?: PreparedBrowserMic | null): Promise<void> {
     if (this.state === "active") return;
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      this.setState("error", "Microphone API unavailable (requires HTTPS secure context)");
+      prepared?.release();
+      this.setState("error", "Microphone API unavailable (requires HTTPS or localhost)");
       throw new Error("Microphone API unavailable in this browser context");
     }
 
     this.setState("requesting");
     try {
-      const audioConstraints: MediaTrackConstraints = {
-        channelCount: 1,
-        echoCancellation: false,
-        noiseSuppression: false,
-        autoGainControl: false,
-        ...(this.options.deviceId ? { deviceId: { exact: this.options.deviceId } } : {}),
-      };
+      if (prepared) {
+        this.context = prepared.context;
+        this.stream = await prepared.streamPromise;
+      } else {
+        const audioConstraints: MediaTrackConstraints = {
+          channelCount: 1,
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+          ...(this.options.deviceId ? { deviceId: { exact: this.options.deviceId } } : {}),
+        };
 
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        audio: audioConstraints,
-        video: false,
-      });
+        this.stream = await navigator.mediaDevices.getUserMedia({
+          audio: audioConstraints,
+          video: false,
+        });
+        this.context = new AudioContext();
+      }
 
       for (const track of this.stream.getAudioTracks()) {
         track.onended = () => {
@@ -69,14 +124,13 @@ export class BrowserMicController {
         };
       }
 
-      this.context = new AudioContext();
       if (this.context.state === "suspended") {
         await this.context.resume();
       }
 
       const workletSource = buildAudioWorkletProcessorSource(
         TARGET_SAMPLE_RATE,
-        this.options.frameSamples ?? DEFAULT_FRAME_SAMPLES,
+        this.options.frameSamples ?? DEFAULT_NATIVE_CAPTURE_SAMPLES,
       );
       this.workletBlobUrl = URL.createObjectURL(
         new Blob([workletSource], { type: "application/javascript" }),
@@ -86,8 +140,13 @@ export class BrowserMicController {
       this.sourceNode = this.context.createMediaStreamSource(this.stream);
       this.workletNode = new AudioWorkletNode(this.context, "ruyah-capture-processor", {
         numberOfInputs: 1,
-        numberOfOutputs: 0,
+        numberOfOutputs: 1,
       });
+
+      // Browsers only pull an AudioWorkletNode whose graph reaches AudioContext.destination;
+      // a 0-gain node keeps playback completely silent while driving real-time capture.
+      this.muteGainNode = this.context.createGain();
+      this.muteGainNode.gain.value = 0;
 
       this.workletNode.port.onmessage = (event: MessageEvent) => {
         const msg = event.data as
@@ -105,6 +164,8 @@ export class BrowserMicController {
       };
 
       this.sourceNode.connect(this.workletNode);
+      this.workletNode.connect(this.muteGainNode);
+      this.muteGainNode.connect(this.context.destination);
       this.setState("active");
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -127,8 +188,10 @@ export class BrowserMicController {
   }
 
   async stop(): Promise<void> {
+    this.muteGainNode?.disconnect();
     this.workletNode?.disconnect();
     this.sourceNode?.disconnect();
+    this.muteGainNode = null;
     this.workletNode = null;
     this.sourceNode = null;
 

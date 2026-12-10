@@ -189,4 +189,27 @@ describe("Runtime State Machine, Tilawa Normalizer & Temporal Reconciliation", (
     expect(state.previousAyah?.surahId).toBe(112);
     expect(state.previousAyah?.ayahId).toBe(4);
   });
+
+  it("locks immediately on Tilawa v2 fit*separation confidence (>= 0.08) after ambiguous Basmala", async () => {
+    const adapter = new SyntheticFixtureAdapter();
+    const orch = new RecitationRuntimeOrchestrator({ quran, adapter });
+    await orch.initialize();
+    await orch.startListening();
+
+    // Opening Basmala is shared across 113 surahs -> Tilawa emits state="ambiguous"
+    adapter.emit(makeObs(1, 800, 1, 1, 4, "ambiguous", 0.5));
+    expect(orch.state).toBe("ACQUIRING_POSITION");
+    expect(orch.getPresentationState().confirmedPosition).toBeNull();
+    expect(orch.getPresentationState().observedPosition).toMatchObject({ surahId: 1, ayahId: 1 });
+
+    // Continuing into 1:2 locks with realistic Tilawa v2 fit*separation confidence (0.18 >= 0.08)
+    adapter.emit(makeObs(2, 1900, 1, 2, 4, "locked", 0.18));
+    expect(orch.state).toBe("TRACKING");
+    expect(orch.getPresentationState().confirmedPosition).toMatchObject({
+      surahId: 1,
+      ayahId: 2,
+      wordIndex: 4,
+    });
+    expect(orch.getPresentationState().currentAyah?.surahNameTransliteration).toBe("Al-Fatihah");
+  });
 });
