@@ -110,14 +110,6 @@ body,
   image-rendering: pixelated;
 }
 
-.brand-arabic-name {
-  font-family: var(--font-arabic);
-  font-size: 24px;
-  line-height: 1;
-  color: var(--ivory);
-  opacity: 0.9;
-}
-
 .status-chip {
   display: inline-flex;
   align-items: center;

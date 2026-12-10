@@ -90,9 +90,6 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
         <header className="home-topbar">
           <div className="brand-mark-row">
             <LivingPixelMark reducedMotion={comfort.reducedMotion} />
-            <span dir="rtl" lang="ar" className="brand-arabic-name">
-              رؤية
-            </span>
           </div>
           <div className="status-chip" role="status">
             <span
