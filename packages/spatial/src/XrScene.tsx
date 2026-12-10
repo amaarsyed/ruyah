@@ -5,6 +5,17 @@ import { useEffect } from "react";
 import { QuranSpatialPanel } from "./QuranSpatialPanel.js";
 import { SanctuaryEnvironment } from "./SanctuaryEnvironment.js";
 import { SpatialAnchoringRig } from "./SpatialAnchoringRig.js";
+import {
+  SpatialLaunchSplash,
+  type SpatialSplashFrameRenderer,
+} from "./SpatialLaunchSplash.js";
+
+export interface XrLaunchSplashConfig {
+  readonly active: boolean;
+  readonly ready: boolean;
+  readonly renderFrame: SpatialSplashFrameRenderer;
+  readonly onDone: () => void;
+}
 
 export interface XrSceneProps {
   readonly xrStore: XRStore;
@@ -12,6 +23,7 @@ export interface XrSceneProps {
   readonly comfort: SpatialComfortSettings;
   readonly recenterNonce: number;
   readonly enableSanctuary: boolean;
+  readonly launchSplash?: XrLaunchSplashConfig;
   readonly onFrameSample?: (deltaMs: number) => void;
 }
 
@@ -21,6 +33,22 @@ function FrameTimingProbe({ onFrameSample }: { readonly onFrameSample?: (deltaMs
       onFrameSample(delta * 1000);
     }
   });
+  return null;
+}
+
+/**
+ * Guarantees WebGL clears to alpha = 0 (fully transparent) so Meta Quest
+ * `immersive-ar` passthrough never shows an opaque black backdrop behind floating UI.
+ */
+function PassthroughClearController() {
+  const { gl, scene } = useThree();
+  const mode = useXR((s) => s.mode);
+
+  useEffect(() => {
+    gl.setClearColor(0x000000, 0);
+    scene.background = null;
+  }, [gl, scene, mode]);
+
   return null;
 }
 
@@ -49,18 +77,30 @@ function InnerXrScene({
   comfort,
   recenterNonce,
   enableSanctuary,
+  launchSplash,
   onFrameSample,
 }: Omit<XrSceneProps, "xrStore">) {
   const mode = useXR((s) => s.mode);
   const isPassthroughAr = mode === "immersive-ar";
+  const splashActive = Boolean(launchSplash?.active);
 
   return (
     <>
+      <PassthroughClearController />
       <LevelGazeInitializer />
       <FrameTimingProbe onFrameSample={onFrameSample} />
       <SanctuaryEnvironment enabled={enableSanctuary && !isPassthroughAr} />
       <SpatialAnchoringRig settings={comfort} recenterNonce={recenterNonce}>
-        <QuranSpatialPanel presentation={presentation} comfort={comfort} />
+        {splashActive && launchSplash ? (
+          <SpatialLaunchSplash
+            comfort={comfort}
+            ready={launchSplash.ready}
+            renderFrame={launchSplash.renderFrame}
+            onDone={launchSplash.onDone}
+          />
+        ) : (
+          <QuranSpatialPanel presentation={presentation} comfort={comfort} />
+        )}
       </SpatialAnchoringRig>
     </>
   );
@@ -84,6 +124,7 @@ export function XrScene(props: XrSceneProps) {
           comfort={props.comfort}
           recenterNonce={props.recenterNonce}
           enableSanctuary={props.enableSanctuary}
+          launchSplash={props.launchSplash}
           onFrameSample={props.onFrameSample}
         />
       </XR>

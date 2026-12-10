@@ -31,13 +31,21 @@ export interface RuyahRenderer {
 }
 
 const WHITE = 0xffffffff,
-  BLACK = 0xff000000; // pure #FFFFFF / #000000 (little-endian RGBA)
+  BLACK = 0xff000000,
+  TRANSPARENT = 0x00000000; // little-endian RGBA
+
+export interface RuyahRendererOptions {
+  /** When true (default), background pixels have alpha = 0 for VR passthrough & transparent overlays. */
+  readonly transparent?: boolean;
+}
 
 export function createRenderer(
   canvas: HTMLCanvasElement,
   outW: number = OUTPUT_W,
   outH: number = OUTPUT_H,
+  options: RuyahRendererOptions = {},
 ): RuyahRenderer {
+  const bgPixel = (options.transparent ?? true) ? TRANSPARENT : BLACK;
   canvas.width = outW;
   canvas.height = outH;
   const ctx = canvas.getContext("2d");
@@ -50,8 +58,9 @@ export function createRenderer(
   const px32 = new Uint32Array(image.data.buffer);
 
   const present = (bits: Bits): void => {
-    for (let i = 0; i < bits.length; i++) px32[i] = bits[i] ? WHITE : BLACK;
+    for (let i = 0; i < bits.length; i++) px32[i] = bits[i] ? WHITE : bgPixel;
     gctx.putImageData(image, 0, 0);
+    ctx.clearRect(0, 0, outW, outH);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(grid, 0, 0, outW, outH);
   };
