@@ -46,7 +46,8 @@ export interface TrackingLost extends BaseRuntimeEvent {
     | "recognizer_lost"
     | "silence_timeout"
     | "mic_interrupted"
-    | "transport_disconnected";
+    | "transport_disconnected"
+    | "worker_restarting";
 }
 
 export interface VerseChanged extends BaseRuntimeEvent {

@@ -160,7 +160,14 @@ export class BrowserMicController {
           rmsDbfs: msg.rmsDbfs,
         };
         this.queue.push(frame);
-        this.options.onFrame?.(frame, this.queue.getStats());
+        const stats = this.queue.getStats();
+        if (this.options.onFrame) {
+          // Consume immediately when a live frame listener is attached so queue depth stays accurate
+          this.queue.shift();
+          this.options.onFrame(frame, this.queue.getStats());
+        } else {
+          void stats;
+        }
       };
 
       this.sourceNode.connect(this.workletNode);
