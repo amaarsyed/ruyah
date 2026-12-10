@@ -1,6 +1,7 @@
 import { BrowserMicController } from "@ruyah/audio";
 import {
   DEFAULT_COMFORT_SETTINGS,
+  type CanonicalAyahView,
   type DisplayPreference,
   type PresentationMode,
   type PresentationState,
@@ -54,6 +55,13 @@ export interface RuyahStore {
   setInspectorOpen: (open: boolean) => void;
   recordXrFrameSample: (deltaMs: number) => void;
   exportTelemetryJson: () => string;
+  getPreviewContext: (
+    translationId: TranslationId,
+  ) => {
+    previous: CanonicalAyahView | null;
+    current: CanonicalAyahView;
+    next: CanonicalAyahView | null;
+  } | null;
 
   bootstrapQuran: () => Promise<void>;
   startSession: (targetSurface: Exclude<ViewSurface, "onboarding">) => Promise<void>;
@@ -150,6 +158,11 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
   },
 
   exportTelemetryJson: () => telemetryCollector.exportTraceJson(),
+
+  getPreviewContext: (translationId) => {
+    if (!quranResolver) return null;
+    return quranResolver.getContextWindow(1, 2, translationId);
+  },
 
   setMode: (mode) => {
     orchestrator?.setMode(mode);
