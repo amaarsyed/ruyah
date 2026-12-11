@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,4 +23,26 @@ for (const rel of [
   "translations/en-pickthall.json",
 ]) {
   fs.copyFileSync(path.join(SRC, rel), path.join(DST, rel));
+}
+
+// Sync onnxruntime-web's WASM binary to public/ort/ so both Vite dev, production builds,
+// Web Workers, and offline Service Worker caching resolve it deterministically at /ort/.
+const recReq = createRequire(path.join(ROOT, "packages/recognition/package.json"));
+const ortDistDir = path.dirname(recReq.resolve("onnxruntime-web"));
+const ortWasmName = "ort-wasm-simd-threaded.jsep.wasm";
+const ortWasmSrc = path.join(ortDistDir, ortWasmName);
+const ortDstDir = path.join(ROOT, "apps/web/public/ort");
+const ortWasmDst = path.join(ortDstDir, ortWasmName);
+
+if (!fs.existsSync(ortWasmSrc)) {
+  console.error(`Missing ONNX Runtime Web WASM binary at ${ortWasmSrc}`);
+  process.exit(1);
+}
+
+fs.mkdirSync(ortDstDir, { recursive: true });
+const srcStat = fs.statSync(ortWasmSrc);
+const needsCopy =
+  !fs.existsSync(ortWasmDst) || fs.statSync(ortWasmDst).size !== srcStat.size;
+if (needsCopy) {
+  fs.copyFileSync(ortWasmSrc, ortWasmDst);
 }

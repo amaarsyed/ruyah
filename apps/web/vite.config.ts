@@ -43,6 +43,6 @@ export default defineConfig({
     format: "es",
   },
   optimizeDeps: {
-    exclude: ["onnxruntime-web"],
+    exclude: ["onnxruntime-web", "onnxruntime-web/all", "@tilawa/core", "@tilawa/core/web"],
   },
 });
