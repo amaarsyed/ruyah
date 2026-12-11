@@ -199,14 +199,28 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
         const initStart = performance.now();
         let sawFromCache = false;
         const safeStorage = createSafeStorage();
-        // Pass empty string wasmPaths by default so @tilawa/core/web does not override
-        // onnxruntime-web's embedded bundle with https://tilawa.dev/v2/runtime/ort/<ortVersion>/
-        // (which 404s for onnxruntime-web 1.31.1 and breaks offline/COEP).
+        // Use onnxruntime-web's WasmFilePaths object `{ wasm }` pointing to our locally synced
+        // `/ort/ort-wasm-simd-threaded.jsep.wasm` binary so:
+        // 1. `@tilawa/core/web` does not override it with `https://tilawa.dev/v2/runtime/ort/1.31.1/` (404),
+        // 2. `onnxruntime-web` keeps its embedded JS module (no external `.mjs` dynamic import), and
+        // 3. `.wasm` fetch never breaks from Vite dev `.vite/deps` or worker `import.meta.url` path drift.
+        const defaultWasmUrl =
+          typeof self !== "undefined" && self.location?.origin
+            ? new URL("/ort/ort-wasm-simd-threaded.jsep.wasm", self.location.origin).href
+            : undefined;
+        const resolvedWasmPaths = (
+          msg.wasmPaths
+            ? msg.wasmPaths
+            : defaultWasmUrl
+              ? { wasm: defaultWasmUrl }
+              : ""
+        ) as unknown as string;
+
         tilawa = await createTilawa({
           tier: msg.tier,
           models: "v2",
           providers: msg.providers,
-          wasmPaths: msg.wasmPaths ?? "",
+          wasmPaths: resolvedWasmPaths,
           ...(safeStorage ? { storage: safeStorage } : {}),
           ...(msg.assetBase ? { assetBase: msg.assetBase } : {}),
           onProgress: (p) => {

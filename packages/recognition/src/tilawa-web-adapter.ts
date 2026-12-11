@@ -218,7 +218,7 @@ export class TilawaWebWorkerAdapter implements RecognitionAdapter {
         tier: this.options.tier ?? "lite",
         // WASM SIMD by default: matches @tilawa/core/web upstream (#39 WebGPU JSEP Slice bug)
         providers: this.options.providers ?? ["wasm"],
-        wasmPaths: this.options.wasmPaths ?? "",
+        ...(this.options.wasmPaths ? { wasmPaths: this.options.wasmPaths } : {}),
         ...(this.options.assetBase ? { assetBase: this.options.assetBase } : {}),
       });
     });
@@ -231,11 +231,23 @@ export class TilawaWebWorkerAdapter implements RecognitionAdapter {
     const { cacheStorage, createTilawa } = await import("@tilawa/core/web");
     const initStart = performance.now();
     let sawFromCache = false;
+    const defaultWasmUrl =
+      typeof globalThis !== "undefined" && globalThis.location?.origin
+        ? new URL("/ort/ort-wasm-simd-threaded.jsep.wasm", globalThis.location.origin).href
+        : undefined;
+    const resolvedWasmPaths = (
+      this.options.wasmPaths
+        ? this.options.wasmPaths
+        : defaultWasmUrl
+          ? { wasm: defaultWasmUrl }
+          : ""
+    ) as unknown as string;
+
     this.fallbackEngine = await createTilawa({
       tier: this.options.tier ?? "lite",
       models: "v2",
       providers: this.options.providers ?? ["wasm"],
-      wasmPaths: this.options.wasmPaths ?? "",
+      wasmPaths: resolvedWasmPaths,
       ...(typeof caches !== "undefined" ? { storage: cacheStorage() } : {}),
       ...(this.options.assetBase ? { assetBase: this.options.assetBase } : {}),
       onProgress: (p) => {
