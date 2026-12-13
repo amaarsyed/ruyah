@@ -41,8 +41,8 @@ export function SanctuaryEnvironment({ enabled }: SanctuaryEnvironmentProps) {
 
       {/* Subtle geometric mihrab ring on floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}>
-        <ringGeometry args={[2.4, 2.48, 64]} />
-        <meshBasicMaterial color="#7B9E89" transparent opacity={0.28} />
+        <ringGeometry args={[2.4, 2.46, 64]} />
+        <meshBasicMaterial color="#FFFFFF" transparent opacity={0.14} />
       </mesh>
 
       {/* Minimal octagonal colonnade silhouette */}
