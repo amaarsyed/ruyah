@@ -88,28 +88,122 @@ body,
   image-rendering: pixelated;
 }
 
-.status-chip {
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-icon-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 0;
   border: 1px solid var(--border);
   background: var(--surface-subtle);
+  color: var(--ivory);
+  cursor: pointer;
+  transition:
+    background 120ms steps(2),
+    color 120ms steps(2),
+    border-color 120ms steps(2);
 }
 
-.pixel-pip {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
+.settings-icon-btn:hover {
+  border-color: var(--white);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+}
+
+.settings-icon-btn-active {
+  background: var(--white);
+  border-color: var(--white);
+  color: #000000;
+}
+
+.settings-icon-btn:focus-visible,
+.settings-close-btn:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: -2px;
+}
+
+.demo-vr-cta {
+  gap: 8px;
+}
+
+/* Monochrome Settings Overlay Modal */
+.settings-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.settings-modal-panel {
+  width: 100%;
+  max-width: 720px;
+  max-height: min(86dvh, 760px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  background: rgba(6, 6, 8, 0.98);
+  overflow: hidden;
+}
+
+.settings-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.settings-modal-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.settings-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ivory);
+  font-size: 14px;
+  cursor: pointer;
   flex-shrink: 0;
+  transition:
+    background 120ms steps(2),
+    color 120ms steps(2),
+    border-color 120ms steps(2);
 }
 
-.pixel-pip-ready {
-  background: var(--accent-white);
+.settings-close-btn:hover {
+  background: var(--white);
+  border-color: var(--white);
+  color: #000000;
 }
 
-.pixel-pip-loading {
-  background: var(--amber);
+.settings-modal-body {
+  border: none;
+  margin-bottom: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .mono-tag {
@@ -589,10 +683,6 @@ body,
   .onboarding-shell {
     padding: 14px 14px;
   }
-  .home-topbar {
-    flex-direction: column;
-    align-items: flex-start;
-  }
   .mode-grid {
     grid-template-columns: 1fr;
   }
@@ -602,13 +692,6 @@ body,
   }
   .mode-cell:last-child {
     border-bottom: none;
-  }
-  .customize-strip {
-    flex-direction: column;
-  }
-  .demo-quick-btn {
-    border-left: none;
-    border-top: 1px solid var(--border);
   }
 }
 
