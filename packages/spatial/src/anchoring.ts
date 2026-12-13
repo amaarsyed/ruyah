@@ -1,5 +1,5 @@
 import { RUYAH_MOTION } from "@ruyah/design-system";
-import type { SpatialComfortSettings } from "@ruyah/protocol";
+import { DEFAULT_COMFORT_SETTINGS, type SpatialComfortSettings } from "@ruyah/protocol";
 import * as THREE from "three";
 
 export interface AnchorTargetPose {
@@ -7,17 +7,24 @@ export interface AnchorTargetPose {
   readonly quaternion: THREE.Quaternion;
 }
 
+const MIN_GAZE_PITCH_RAD = (-35 * Math.PI) / 180;
+const MAX_GAZE_PITCH_RAD = (20 * Math.PI) / 180;
+
 /**
- * Computes the ergonomic spatial pose in front of the user's head at
- * `distanceM` metres and `verticalOffsetDeg` below natural gaze, keeping the
- * central visual field unobstructed and facing the viewer upright.
+ * Computes a prominent, arm's-length spatial pose at `distanceM` metres in front
+ * of the viewer's head:
+ * - Follows vertical head pitch (clamped to [-35 deg, +20 deg]) plus `verticalOffsetDeg`
+ *   so looking down brings the Surah panel close in front of your eyes instead of leaving
+ *   it far away on the horizon.
+ * - Orients the panel strictly upright (yaw-only, zero backward lectern tilt) so it hangs
+ *   cleanly like a floating architectural window.
  */
 export function computeComfortPose(
   headPosition: THREE.Vector3,
   headQuaternion: THREE.Quaternion,
   settings: SpatialComfortSettings,
 ): AnchorTargetPose {
-  const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(headQuaternion);
+  const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(headQuaternion).normalize();
   const horizontalForward = new THREE.Vector3(forward.x, 0, forward.z);
   if (horizontalForward.lengthSq() < 1e-5) {
     horizontalForward.set(0, 0, -1);
@@ -25,9 +32,15 @@ export function computeComfortPose(
     horizontalForward.normalize();
   }
 
-  const offsetRad = (settings.verticalOffsetDeg * Math.PI) / 180;
-  const horizontalDist = settings.distanceM * Math.cos(offsetRad);
-  const verticalDelta = settings.distanceM * Math.sin(offsetRad);
+  const headPitchRad = Math.asin(THREE.MathUtils.clamp(forward.y, -1, 1));
+  const clampedGazePitch = THREE.MathUtils.clamp(
+    headPitchRad + (settings.verticalOffsetDeg * Math.PI) / 180,
+    MIN_GAZE_PITCH_RAD,
+    MAX_GAZE_PITCH_RAD,
+  );
+
+  const horizontalDist = settings.distanceM * Math.cos(clampedGazePitch);
+  const verticalDelta = settings.distanceM * Math.sin(clampedGazePitch);
 
   const position = new THREE.Vector3(
     headPosition.x + horizontalForward.x * horizontalDist,
@@ -35,8 +48,9 @@ export function computeComfortPose(
     headPosition.z + horizontalForward.z * horizontalDist,
   );
 
-  // Orient panel cleanly toward viewer's eye position without roll
-  const lookMatrix = new THREE.Matrix4().lookAt(headPosition, position, new THREE.Vector3(0, 1, 0));
+  // Strictly upright yaw-only orientation facing viewer (zero backward lectern tilt)
+  const levelEyeTarget = new THREE.Vector3(headPosition.x, position.y, headPosition.z);
+  const lookMatrix = new THREE.Matrix4().lookAt(levelEyeTarget, position, new THREE.Vector3(0, 1, 0));
   const quaternion = new THREE.Quaternion().setFromRotationMatrix(lookMatrix);
   return { position, quaternion };
 }
@@ -49,7 +63,7 @@ export function exceedsAnchoringDeadzone(
   headPosition: THREE.Vector3,
   headQuaternion: THREE.Quaternion,
   panelPosition: THREE.Vector3,
-  verticalOffsetDeg: number = -12,
+  verticalOffsetDeg: number = DEFAULT_COMFORT_SETTINGS.verticalOffsetDeg,
   yawDeadzoneDeg: number = RUYAH_MOTION.deadzoneYawDeg,
   pitchDeadzoneDeg: number = RUYAH_MOTION.deadzonePitchDeg,
 ): boolean {
@@ -61,9 +75,11 @@ export function exceedsAnchoringDeadzone(
   let yawDiff = Math.abs(headYaw - panelYaw);
   if (yawDiff > Math.PI) yawDiff = 2 * Math.PI - yawDiff;
 
-  // Compare panel pitch against the ergonomically offset target pitch (headPitch + verticalOffset)
-  const expectedPanelPitch =
-    Math.asin(THREE.MathUtils.clamp(headForward.y, -1, 1)) + (verticalOffsetDeg * Math.PI) / 180;
+  const expectedPanelPitch = THREE.MathUtils.clamp(
+    Math.asin(THREE.MathUtils.clamp(headForward.y, -1, 1)) + (verticalOffsetDeg * Math.PI) / 180,
+    MIN_GAZE_PITCH_RAD,
+    MAX_GAZE_PITCH_RAD,
+  );
   const panelPitch = Math.asin(THREE.MathUtils.clamp(toPanel.y, -1, 1));
   const pitchDiff = Math.abs(expectedPanelPitch - panelPitch);
 

@@ -17,9 +17,12 @@ export interface QuranSpatialPanelProps {
 export function QuranSpatialPanel({ presentation, comfort }: QuranSpatialPanelProps) {
   const { gl } = useThree();
   const [fontReady, setFontReady] = useState(false);
+  const meshRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.MeshBasicMaterial>(null);
   const transitionStartRef = useRef(0);
   const lastAyahKeyRef = useRef<string | null>(null);
+  const lastSurahIdRef = useRef<number | null>(null);
+  const zoomStartRef = useRef(0);
 
   useEffect(() => {
     if (typeof document === "undefined" || !("fonts" in document)) {
@@ -73,23 +76,54 @@ export function QuranSpatialPanel({ presentation, comfort }: QuranSpatialPanelPr
       lastAyahKeyRef.current = ayahKey;
       transitionStartRef.current = performance.now();
     }
+
+    const surahId = presentation.currentAyah?.surahId ?? null;
+    if (surahId !== null && surahId !== lastSurahIdRef.current) {
+      lastSurahIdRef.current = surahId;
+      zoomStartRef.current = performance.now();
+    } else if (surahId === null) {
+      lastSurahIdRef.current = null;
+    }
   }, [canvasAndTexture, presentation, fontReady]);
 
   useFrame(() => {
     const mat = materialRef.current;
+    const mesh = meshRef.current;
     if (!mat) return;
-    if (comfort.reducedMotion || transitionStartRef.current === 0) {
+    if (comfort.reducedMotion) {
       mat.opacity = 1;
+      if (mesh) {
+        mesh.scale.setScalar(1);
+        mesh.position.z = 0;
+      }
       return;
     }
-    const elapsed = performance.now() - transitionStartRef.current;
-    const t = Math.min(1, elapsed / RUYAH_MOTION.transitionMs);
-    // Gentle 150-200ms ease-out reveal without jarring blink
-    mat.opacity = 0.72 + 0.28 * (1 - Math.pow(1 - t, 3));
+
+    const now = performance.now();
+    if (transitionStartRef.current === 0) {
+      mat.opacity = 1;
+    } else {
+      const elapsed = now - transitionStartRef.current;
+      const t = Math.min(1, elapsed / RUYAH_MOTION.transitionMs);
+      mat.opacity = 0.78 + 0.22 * (1 - Math.pow(1 - t, 3));
+    }
+
+    // Prominent zoom-in settle when a Surah locks (0.92 -> 1.00 + slight forward pop toward viewer)
+    if (mesh) {
+      if (zoomStartRef.current === 0) {
+        mesh.scale.setScalar(1);
+        mesh.position.z = 0;
+      } else {
+        const zt = Math.min(1, (now - zoomStartRef.current) / 240);
+        const eased = 1 - Math.pow(1 - zt, 3);
+        mesh.scale.setScalar(0.92 + 0.08 * eased);
+        mesh.position.z = -0.06 * (1 - eased);
+      }
+    }
   });
 
   return (
-    <mesh renderOrder={10}>
+    <mesh ref={meshRef} renderOrder={10}>
       <planeGeometry args={[panelSize.widthM, panelSize.heightM]} />
       <meshBasicMaterial
         ref={materialRef}

@@ -22,11 +22,11 @@ export type AnchoringMode = "soft-follow" | "world-locked";
 
 export interface SpatialComfortSettings {
   readonly anchoringMode: AnchoringMode;
-  /** Virtual panel distance in metres (default 1.75 m, range 1.2..2.5) */
+  /** Virtual panel distance in metres (default 1.15 m, range 0.85..2.2) */
   readonly distanceM: number;
-  /** Vertical angle below horizon in degrees (default -12 deg, range -20..0) */
+  /** Vertical angle relative to gaze in degrees (default -4 deg, range -18..8) */
   readonly verticalOffsetDeg: number;
-  /** Angular width of panel in degrees (default 30 deg, range 20..42) */
+  /** Angular width of panel in degrees (default 42 deg, range 26..54) */
   readonly angularWidthDeg: number;
   /** Visual scale multiplier (default 1.0, range 0.75..1.4) */
   readonly scale: number;
@@ -70,9 +70,9 @@ export interface PresentationState {
 
 export const DEFAULT_COMFORT_SETTINGS: SpatialComfortSettings = {
   anchoringMode: "soft-follow",
-  distanceM: 1.75,
-  verticalOffsetDeg: -12,
-  angularWidthDeg: 30,
+  distanceM: 1.15,
+  verticalOffsetDeg: -4,
+  angularWidthDeg: 42,
   scale: 1.0,
   reducedMotion: false,
 };
