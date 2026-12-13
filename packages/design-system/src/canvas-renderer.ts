@@ -1,4 +1,4 @@
-import type { PresentationState } from "@ruyah/protocol";
+import type { PresentationState, SpatialSurfaceStyle } from "@ruyah/protocol";
 import {
   measureRtlWordSpan,
   selectArabicLineWindow,
@@ -28,7 +28,64 @@ const FRAME_PAD = 18;
 const CORNER_PIP = 10;
 
 /**
- * Draws Ruyah's sharp monochrome architectural frame matching the pixel logo & Home screen:
+ * Dual-pass optical drop shadow for frameless transparent AR/VR subtitles:
+ * Pass 1 creates soft ambient depth against bright walls/windows;
+ * Pass 2 creates a tight crisp contour so fine Arabic harakat stay razor-sharp.
+ */
+function drawOpticalText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  fillStyle: string,
+  useOpticalShadow: boolean,
+): void {
+  if (!useOpticalShadow) {
+    ctx.fillStyle = fillStyle;
+    ctx.fillText(text, x, y);
+    return;
+  }
+
+  ctx.save();
+  ctx.fillStyle = fillStyle;
+
+  ctx.shadowColor = RUYAH_PALETTE.textShadowDeep;
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 3;
+  ctx.fillText(text, x, y);
+
+  ctx.shadowColor = RUYAH_PALETTE.textShadowTight;
+  ctx.shadowBlur = 5;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 1;
+  ctx.fillText(text, x, y);
+
+  ctx.restore();
+}
+
+/**
+ * Draws an optional edge-less radial mist behind the center text mass
+ * for blindingly bright rooms — zero visible corners or container borders.
+ */
+function drawMistBackdrop(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+  ctx.save();
+  ctx.translate(width / 2, height / 2);
+  ctx.scale(1, height / width);
+  const radius = width * 0.48;
+  const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+  grad.addColorStop(0, RUYAH_PALETTE.mistCenter);
+  grad.addColorStop(0.5, "rgba(0, 0, 0, 0.20)");
+  grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+/**
+ * Draws Ruyah's sharp monochrome architectural frame (opt-in "framed" style):
  * pure obsidian translucent glass, 0px corners, crisp 2px hairline border, and 4 white corner pips.
  */
 function drawMonochromeFrame(
@@ -66,21 +123,35 @@ function drawProgressHairline(
   height: number,
   activeWordIndex: number | null,
   totalWords: number,
+  isFrameless: boolean,
 ): void {
   if (totalWords <= 0) return;
-  const x = FRAME_PAD + 2;
-  const y = height - FRAME_PAD - 6;
-  const maxW = width - (FRAME_PAD + 2) * 2;
   const ratio =
     activeWordIndex !== null
       ? Math.max(0.06, Math.min(1, activeWordIndex / totalWords))
       : 0.06;
 
   ctx.save();
-  ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
-  ctx.fillRect(x, y, maxW, 4);
-  ctx.fillStyle = RUYAH_PALETTE.activeWord;
-  ctx.fillRect(x, y, Math.round(maxW * ratio), 4);
+  if (isFrameless) {
+    // Minimal floating centered progress needle — zero full-width container bar
+    const maxW = 320;
+    const x = Math.round((width - maxW) / 2);
+    const y = height - 40;
+    ctx.shadowColor = RUYAH_PALETTE.textShadowDeep;
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+    ctx.fillRect(x, y, maxW, 3);
+    ctx.fillStyle = RUYAH_PALETTE.activeWord;
+    ctx.fillRect(x, y, Math.round(maxW * ratio), 3);
+  } else {
+    const x = FRAME_PAD + 2;
+    const y = height - FRAME_PAD - 6;
+    const maxW = width - (FRAME_PAD + 2) * 2;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+    ctx.fillRect(x, y, maxW, 4);
+    ctx.fillStyle = RUYAH_PALETTE.activeWord;
+    ctx.fillRect(x, y, Math.round(maxW * ratio), 4);
+  }
   ctx.restore();
 }
 
@@ -92,6 +163,7 @@ function drawArabicLineWithHighlight(
   activeWordIndex: number | null,
   fontPx: number,
   baseColor: string,
+  isFrameless: boolean,
 ): void {
   ctx.save();
   ctx.direction = "rtl";
@@ -113,32 +185,67 @@ function drawArabicLineWithHighlight(
     localIdx = activeWordIndex - line.startWordIndex;
     activeSpan = measureRtlWordSpan(line.words, localIdx, centerX, measure);
 
-    // Monochrome frosted-white highlight band + crisp white underline (does not shift Arabic glyphs)
-    ctx.fillStyle = RUYAH_PALETTE.activeWordGlow;
-    ctx.fillRect(
-      activeSpan.leftX - 18,
-      y - fontPx * 0.62,
-      activeSpan.width + 36,
-      fontPx * 1.24,
-    );
+    if (!isFrameless) {
+      // Framed mode: subtle frosted highlight band behind active word
+      ctx.fillStyle = RUYAH_PALETTE.activeWordGlow;
+      ctx.fillRect(
+        activeSpan.leftX - 18,
+        y - fontPx * 0.62,
+        activeSpan.width + 36,
+        fontPx * 1.24,
+      );
+    }
 
+    // Crisp floating white underline beneath active word (zero box in frameless mode)
+    ctx.save();
+    if (isFrameless) {
+      ctx.shadowColor = RUYAH_PALETTE.textShadowTight;
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 2;
+    }
     ctx.fillStyle = RUYAH_PALETTE.activeUnderline;
-    ctx.fillRect(activeSpan.leftX - 18, y + fontPx * 0.62 - 4, activeSpan.width + 36, 4);
+    const padX = isFrameless ? 8 : 18;
+    ctx.fillRect(
+      activeSpan.leftX - padX,
+      y + fontPx * 0.62 - 4,
+      activeSpan.width + padX * 2,
+      4,
+    );
+    ctx.restore();
   }
 
   // Draw complete RTL shaped line first so Amiri Quran ligatures & diacritics stay 100% intact.
-  // Soften non-active words slightly when tracking an active word so the spotlight pops in monochrome.
-  ctx.fillStyle = hasActive ? RUYAH_PALETTE.inactiveWord : baseColor;
-  ctx.fillText(line.text, centerX, y);
+  drawOpticalText(
+    ctx,
+    line.text,
+    centerX,
+    y,
+    hasActive ? RUYAH_PALETTE.inactiveWord : baseColor,
+    isFrameless,
+  );
 
-  // Overdraw the active word in 100% luminous pure white clipped to its measured horizontal band
+  // Overdraw active word in 100% luminous pure white clipped to its measured horizontal band
   if (hasActive && activeSpan && localIdx >= 0) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(activeSpan.leftX - 8, y - fontPx * 0.95, activeSpan.width + 16, fontPx * 1.9);
     ctx.clip();
-    ctx.fillStyle = RUYAH_PALETTE.activeWord;
-    ctx.fillText(line.text, centerX, y);
+    if (isFrameless) {
+      // Subtle crisp dark contour + luminous pure-white glyph
+      ctx.shadowColor = RUYAH_PALETTE.textShadowTight;
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 1;
+      ctx.fillStyle = RUYAH_PALETTE.activeWord;
+      ctx.fillText(line.text, centerX, y);
+
+      ctx.shadowColor = RUYAH_PALETTE.activeWordOpticalGlow;
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 0;
+      ctx.fillText(line.text, centerX, y);
+    } else {
+      ctx.fillStyle = RUYAH_PALETTE.activeWord;
+      ctx.fillText(line.text, centerX, y);
+    }
     ctx.restore();
   }
 
@@ -150,7 +257,74 @@ function drawCalmWaitingState(
   width: number,
   height: number,
   state: PresentationState,
+  surfaceStyle: SpatialSurfaceStyle,
 ): void {
+  const isFrameless = surfaceStyle !== "framed";
+  const hearingVoice = state.audioActivityDbfs > -55;
+  const levelNorm = Math.max(0, Math.min(1, (state.audioActivityDbfs + 60) / 45));
+
+  if (isFrameless) {
+    // Containerless AR/VR presence: zero box, zero border, zero instructional wall of text.
+    const isQuietIdle =
+      state.runtimeState === "LISTENING" && !hearingVoice && state.observedPosition === null;
+
+    ctx.save();
+    ctx.direction = "ltr";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    const pipY = isQuietIdle ? height / 2 : height / 2 - 28;
+    const pipSize = isQuietIdle ? 10 : 14;
+
+    if (levelNorm > 0.04 && state.runtimeState !== "ERROR" && state.runtimeState !== "PAUSED") {
+      const haloSize = pipSize + 10 + Math.round(levelNorm * 24);
+      ctx.fillStyle = RUYAH_PALETTE.activeWordGlow;
+      ctx.fillRect(width / 2 - haloSize / 2, pipY - haloSize / 2, haloSize, haloSize);
+    }
+
+    ctx.save();
+    ctx.shadowColor = RUYAH_PALETTE.textShadowTight;
+    ctx.shadowBlur = 14;
+    ctx.fillStyle =
+      state.runtimeState === "ERROR"
+        ? RUYAH_PALETTE.warningAmber
+        : isQuietIdle
+          ? "rgba(255, 255, 255, 0.55)"
+          : RUYAH_PALETTE.activeWord;
+    ctx.fillRect(width / 2 - pipSize / 2, pipY - pipSize / 2, pipSize, pipSize);
+    ctx.restore();
+
+    if (!isQuietIdle) {
+      const whisper =
+        state.runtimeState === "INITIALIZING"
+          ? "PREPARING ON-DEVICE ENGINE…"
+          : state.runtimeState === "PAUSED"
+            ? "PAUSED"
+            : state.runtimeState === "ERROR"
+              ? state.errorMessage ?? "RECOGNITION ERROR"
+              : state.observedPosition !== null
+                ? "CONTINUE RECITING TO LOCK SURAH…"
+                : "HEARING VOICE · IDENTIFYING…";
+
+      ctx.font = `500 28px ${RUYAH_TYPOGRAPHY.monoFontFamily}`;
+      const lines = wrapLatinText(whisper, width - 260, (t) => ctx.measureText(t).width, 2);
+      lines.forEach((line, idx) => {
+        drawOpticalText(
+          ctx,
+          line,
+          width / 2,
+          height / 2 + 24 + idx * 38,
+          state.runtimeState === "ERROR" ? RUYAH_PALETTE.warningAmber : RUYAH_PALETTE.activeWord,
+          true,
+        );
+      });
+    }
+
+    ctx.restore();
+    return;
+  }
+
+  // Framed opt-in waiting card
   drawMonochromeFrame(
     ctx,
     width,
@@ -159,7 +333,6 @@ function drawCalmWaitingState(
     RUYAH_PALETTE.hairlineBorder,
   );
 
-  const hearingVoice = state.audioActivityDbfs > -55;
   const label =
     state.runtimeState === "INITIALIZING"
       ? "PREPARING ON-DEVICE QUR'AN ENGINE…"
@@ -178,8 +351,6 @@ function drawCalmWaitingState(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  // Voice-reactive crisp white square indicator
-  const levelNorm = Math.max(0, Math.min(1, (state.audioActivityDbfs + 60) / 45));
   const pipY = height / 2 - 56;
   if (levelNorm > 0.04 && state.runtimeState !== "ERROR" && state.runtimeState !== "PAUSED") {
     const haloSize = 22 + Math.round(levelNorm * 28);
@@ -218,10 +389,14 @@ function drawCalmWaitingState(
 /**
  * Renders Ruyah's canonical PresentationState onto a high-DPI HTML5 Canvas
  * using native browser Arabic shaping (HarfBuzz / CoreText) for WebXR textures.
+ *
+ * Defaults to `"frameless"` — 100% transparent floating typography with dual-pass
+ * optical shadows and zero container box over real-world passthrough.
  */
 export function renderPresentationToCanvas(
   canvas: HTMLCanvasElement,
   state: PresentationState,
+  surfaceStyle: SpatialSurfaceStyle = "frameless",
 ): void {
   const dims = getCanvasDimensionsForMode(state.mode);
   if (canvas.width !== dims.width || canvas.height !== dims.height) {
@@ -235,50 +410,80 @@ export function renderPresentationToCanvas(
 
   const current = state.currentAyah;
   if (!current) {
-    drawCalmWaitingState(ctx, dims.width, dims.height, state);
+    drawCalmWaitingState(ctx, dims.width, dims.height, state, surfaceStyle);
     return;
   }
 
-  const surfaceFill =
-    state.mode === "ambient" ? RUYAH_PALETTE.surfaceAmbient : RUYAH_PALETTE.surfaceCharcoal;
-  drawMonochromeFrame(ctx, dims.width, dims.height, surfaceFill, RUYAH_PALETTE.hairlineBorder);
+  const isFrameless = surfaceStyle !== "framed";
+
+  if (surfaceStyle === "mist") {
+    drawMistBackdrop(ctx, dims.width, dims.height);
+  } else if (surfaceStyle === "framed") {
+    const surfaceFill =
+      state.mode === "ambient" ? RUYAH_PALETTE.surfaceAmbient : RUYAH_PALETTE.surfaceCharcoal;
+    drawMonochromeFrame(ctx, dims.width, dims.height, surfaceFill, RUYAH_PALETTE.hairlineBorder);
+  }
 
   const centerX = dims.width / 2;
   const contentWidth = dims.width - 160;
   const showArabic = state.displayPreference !== "translation-only";
   const showTranslation = state.displayPreference !== "arabic-only";
+  const secondaryTextColor = isFrameless
+    ? RUYAH_PALETTE.framelessSecondaryText
+    : RUYAH_PALETTE.secondaryText;
+  const mutedAyahColor = isFrameless
+    ? RUYAH_PALETTE.framelessMutedAyahText
+    : RUYAH_PALETTE.mutedAyahText;
 
-  // Top monochrome architectural metadata bar + hairline divider
+  // Header metadata
   const headerBarBottom = 104;
   ctx.save();
-  ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
-  ctx.fillRect(FRAME_PAD + 2, FRAME_PAD + 2, dims.width - (FRAME_PAD + 2) * 2, headerBarBottom - FRAME_PAD);
-  ctx.fillStyle = RUYAH_PALETTE.subtleDivider;
-  ctx.fillRect(FRAME_PAD + 2, headerBarBottom, dims.width - (FRAME_PAD + 2) * 2, 2);
-
-  // Left square status pip + SURAH NAME · SURAH:AYAH
-  ctx.fillStyle = RUYAH_PALETTE.activeWord;
-  ctx.fillRect(58, 56, 10, 10);
-
-  ctx.direction = "ltr";
-  ctx.textBaseline = "middle";
-  ctx.font = `600 ${RUYAH_TYPOGRAPHY.metadataPx}px ${RUYAH_TYPOGRAPHY.monoFontFamily}`;
-  ctx.fillStyle = RUYAH_PALETTE.activeWord;
-  ctx.textAlign = "left";
-  const headerLeft = `SURAH ${current.surahNameTransliteration.toUpperCase()} · ${current.surahId}:${current.ayahId}`;
-  ctx.fillText(headerLeft, 84, 62);
-
-  if (state.isHoldingLastConfirmed || state.runtimeState === "RESYNCHRONIZING") {
-    ctx.textAlign = "right";
-    ctx.fillStyle = RUYAH_PALETTE.secondaryText;
-    ctx.font = `500 22px ${RUYAH_TYPOGRAPHY.monoFontFamily}`;
-    ctx.fillText("HOLDING VERIFIED AYAH · LISTENING…", dims.width - 62, 62);
+  if (isFrameless) {
+    // Weightless centered floating surah tag — zero shaded bar or divider border
+    const metaY = 66;
+    ctx.direction = "ltr";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `600 22px ${RUYAH_TYPOGRAPHY.monoFontFamily}`;
+    const tag =
+      state.isHoldingLastConfirmed || state.runtimeState === "RESYNCHRONIZING"
+        ? `▪ ${current.surahNameTransliteration.toUpperCase()} · ${current.surahId}:${current.ayahId} · HOLDING VERIFIED AYAH`
+        : `▪ ${current.surahNameTransliteration.toUpperCase()} · ${current.surahId}:${current.ayahId} · ${current.surahNameArabic}`;
+    drawOpticalText(ctx, tag, centerX, metaY, "rgba(255, 255, 255, 0.80)", true);
   } else {
-    ctx.direction = "rtl";
-    ctx.textAlign = "right";
-    ctx.font = `400 34px ${RUYAH_TYPOGRAPHY.arabicFontFamily}`;
-    ctx.fillStyle = RUYAH_PALETTE.primaryText;
-    ctx.fillText(current.surahNameArabic, dims.width - 62, 60);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+    ctx.fillRect(
+      FRAME_PAD + 2,
+      FRAME_PAD + 2,
+      dims.width - (FRAME_PAD + 2) * 2,
+      headerBarBottom - FRAME_PAD,
+    );
+    ctx.fillStyle = RUYAH_PALETTE.subtleDivider;
+    ctx.fillRect(FRAME_PAD + 2, headerBarBottom, dims.width - (FRAME_PAD + 2) * 2, 2);
+
+    ctx.fillStyle = RUYAH_PALETTE.activeWord;
+    ctx.fillRect(58, 56, 10, 10);
+
+    ctx.direction = "ltr";
+    ctx.textBaseline = "middle";
+    ctx.font = `600 ${RUYAH_TYPOGRAPHY.metadataPx}px ${RUYAH_TYPOGRAPHY.monoFontFamily}`;
+    ctx.fillStyle = RUYAH_PALETTE.activeWord;
+    ctx.textAlign = "left";
+    const headerLeft = `SURAH ${current.surahNameTransliteration.toUpperCase()} · ${current.surahId}:${current.ayahId}`;
+    ctx.fillText(headerLeft, 84, 62);
+
+    if (state.isHoldingLastConfirmed || state.runtimeState === "RESYNCHRONIZING") {
+      ctx.textAlign = "right";
+      ctx.fillStyle = RUYAH_PALETTE.secondaryText;
+      ctx.font = `500 22px ${RUYAH_TYPOGRAPHY.monoFontFamily}`;
+      ctx.fillText("HOLDING VERIFIED AYAH · LISTENING…", dims.width - 62, 62);
+    } else {
+      ctx.direction = "rtl";
+      ctx.textAlign = "right";
+      ctx.font = `400 34px ${RUYAH_TYPOGRAPHY.arabicFontFamily}`;
+      ctx.fillStyle = RUYAH_PALETTE.primaryText;
+      ctx.fillText(current.surahNameArabic, dims.width - 62, 60);
+    }
   }
   ctx.restore();
 
@@ -314,6 +519,7 @@ export function renderPresentationToCanvas(
           state.activeWordIndex,
           arabicFontPx,
           RUYAH_PALETTE.primaryText,
+          isFrameless,
         );
       });
       nextY = startY + win.visibleLines.length * lineGap + 18;
@@ -325,7 +531,6 @@ export function renderPresentationToCanvas(
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `400 ${RUYAH_TYPOGRAPHY.translationAmbientPx}px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
-      ctx.fillStyle = RUYAH_PALETTE.secondaryText;
       const transLines = wrapLatinText(
         current.translationText,
         contentWidth - 40,
@@ -334,12 +539,19 @@ export function renderPresentationToCanvas(
       );
       const transStartY = showArabic ? Math.max(nextY, 495) : 310;
       transLines.forEach((line, i) => {
-        ctx.fillText(line, centerX, transStartY + i * 48);
+        drawOpticalText(ctx, line, centerX, transStartY + i * 48, secondaryTextColor, isFrameless);
       });
       ctx.restore();
     }
 
-    drawProgressHairline(ctx, dims.width, dims.height, state.activeWordIndex, current.words.length);
+    drawProgressHairline(
+      ctx,
+      dims.width,
+      dims.height,
+      state.activeWordIndex,
+      current.words.length,
+      isFrameless,
+    );
     return;
   }
 
@@ -351,7 +563,6 @@ export function renderPresentationToCanvas(
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `400 ${RUYAH_TYPOGRAPHY.arabicSurroundingPx}px ${RUYAH_TYPOGRAPHY.arabicFontFamily}`;
-      ctx.fillStyle = RUYAH_PALETTE.mutedAyahText;
       const prevWin = selectArabicLineWindow(
         state.previousAyah.words,
         state.previousAyah.words.length,
@@ -360,7 +571,7 @@ export function renderPresentationToCanvas(
         (t) => ctx.measureText(t).width,
       );
       if (prevWin.visibleLines[0]) {
-        ctx.fillText(prevWin.visibleLines[0].text, centerX, 205);
+        drawOpticalText(ctx, prevWin.visibleLines[0].text, centerX, 205, mutedAyahColor, isFrameless);
       }
       ctx.restore();
     }
@@ -387,6 +598,7 @@ export function renderPresentationToCanvas(
           state.activeWordIndex,
           arabicFontPx,
           RUYAH_PALETTE.primaryText,
+          isFrameless,
         );
       });
     }
@@ -397,14 +609,15 @@ export function renderPresentationToCanvas(
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `400 36px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
-      ctx.fillStyle = RUYAH_PALETTE.secondaryText;
       const lines = wrapLatinText(
         current.translationText,
         contentWidth - 40,
         (t) => ctx.measureText(t).width,
         2,
       );
-      lines.forEach((line, i) => ctx.fillText(line, centerX, 720 + i * 48));
+      lines.forEach((line, i) => {
+        drawOpticalText(ctx, line, centerX, 720 + i * 48, secondaryTextColor, isFrameless);
+      });
       ctx.restore();
     }
 
@@ -415,7 +628,6 @@ export function renderPresentationToCanvas(
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `400 ${RUYAH_TYPOGRAPHY.arabicSurroundingPx}px ${RUYAH_TYPOGRAPHY.arabicFontFamily}`;
-      ctx.fillStyle = RUYAH_PALETTE.mutedAyahText;
       const nextWin = selectArabicLineWindow(
         state.nextAyah.words,
         1,
@@ -424,12 +636,19 @@ export function renderPresentationToCanvas(
         (t) => ctx.measureText(t).width,
       );
       if (nextWin.visibleLines[0]) {
-        ctx.fillText(nextWin.visibleLines[0].text, centerX, 925);
+        drawOpticalText(ctx, nextWin.visibleLines[0].text, centerX, 925, mutedAyahColor, isFrameless);
       }
       ctx.restore();
     }
 
-    drawProgressHairline(ctx, dims.width, dims.height, state.activeWordIndex, current.words.length);
+    drawProgressHairline(
+      ctx,
+      dims.width,
+      dims.height,
+      state.activeWordIndex,
+      current.words.length,
+      isFrameless,
+    );
     return;
   }
 
@@ -455,6 +674,7 @@ export function renderPresentationToCanvas(
         state.activeWordIndex,
         arabicFontPx,
         RUYAH_PALETTE.primaryText,
+        isFrameless,
       );
     });
   }
@@ -465,7 +685,6 @@ export function renderPresentationToCanvas(
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = `400 ${RUYAH_TYPOGRAPHY.translationPrimaryPx}px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
-    ctx.fillStyle = RUYAH_PALETTE.activeWord;
     const lines = wrapLatinText(
       current.translationText,
       contentWidth - 40,
@@ -473,14 +692,29 @@ export function renderPresentationToCanvas(
       showArabic ? 4 : 6,
     );
     const startY = showArabic ? 515 : 310;
-    lines.forEach((line, i) => ctx.fillText(line, centerX, startY + i * 62));
+    lines.forEach((line, i) => {
+      drawOpticalText(ctx, line, centerX, startY + i * 62, RUYAH_PALETTE.activeWord, isFrameless);
+    });
 
     // Monospace translator attribution footer
     ctx.font = `500 20px ${RUYAH_TYPOGRAPHY.monoFontFamily}`;
-    ctx.fillStyle = RUYAH_PALETTE.secondaryText;
-    ctx.fillText(current.translatorAttribution.toUpperCase(), centerX, dims.height - 64);
+    drawOpticalText(
+      ctx,
+      current.translatorAttribution.toUpperCase(),
+      centerX,
+      dims.height - 76,
+      secondaryTextColor,
+      isFrameless,
+    );
     ctx.restore();
   }
 
-  drawProgressHairline(ctx, dims.width, dims.height, state.activeWordIndex, current.words.length);
+  drawProgressHairline(
+    ctx,
+    dims.width,
+    dims.height,
+    state.activeWordIndex,
+    current.words.length,
+    isFrameless,
+  );
 }
