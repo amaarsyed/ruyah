@@ -31,8 +31,8 @@ describe("Meta Quest Installable PWA Manifest & Icons", () => {
     expect(manifest.short_name).toBe("Ruyah");
     expect(manifest.display).toBe("standalone");
     expect(manifest.start_url).toBe("/");
-    expect(manifest.background_color).toBe("#0D0F12");
-    expect(manifest.theme_color).toBe("#0D0F12");
+    expect(manifest.background_color).toBe("#000000");
+    expect(manifest.theme_color).toBe("#000000");
 
     const sizes = manifest.icons.map((i) => i.sizes);
     expect(sizes).toContain("192x192");
@@ -49,5 +49,29 @@ describe("Meta Quest Installable PWA Manifest & Icons", () => {
         expect(buf.toString("utf8")).toContain("<svg");
       }
     }
+  });
+
+  it("ships Vercel and Netlify deploy configs with required COOP/COEP headers for WebXR + ONNX WASM", () => {
+    const vercel = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), "vercel.json"), "utf8"),
+    ) as {
+      outputDirectory: string;
+      headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    };
+    expect(vercel.outputDirectory).toBe("apps/web/dist");
+    const rootHeaders = vercel.headers.find((h) => h.source === "/(.*)")?.headers ?? [];
+    expect(rootHeaders).toContainEqual({
+      key: "Cross-Origin-Opener-Policy",
+      value: "same-origin",
+    });
+    expect(rootHeaders).toContainEqual({
+      key: "Cross-Origin-Embedder-Policy",
+      value: "require-corp",
+    });
+
+    const netlify = fs.readFileSync(path.resolve(process.cwd(), "netlify.toml"), "utf8");
+    expect(netlify).toContain('publish = "apps/web/dist"');
+    expect(netlify).toContain('Cross-Origin-Opener-Policy = "same-origin"');
+    expect(netlify).toContain('Cross-Origin-Embedder-Policy = "require-corp"');
   });
 });

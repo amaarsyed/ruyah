@@ -1,7 +1,7 @@
 import type { DisplayPreference, PresentationMode, TranslationId } from "@ruyah/protocol";
 import { useState } from "react";
 import { DEMO_TRACES } from "../demo-traces";
-import { useRuyahStore, type InferenceSource } from "../store/useRuyahStore";
+import { useRuyahStore, type InferenceSource, type TilawaTier } from "../store/useRuyahStore";
 import { HomeSpatialPreview } from "./HomeSpatialPreview";
 import { InstallAppButton } from "./InstallAppButton";
 import { LivingPixelMark } from "./LivingPixelMark";
@@ -25,6 +25,7 @@ const MODE_CARDS: ReadonlyArray<{
 export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProps) {
   const {
     inferenceSource,
+    tilawaTier,
     companionUrl,
     selectedTraceId,
     enableSanctuary,
@@ -33,10 +34,12 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
     quranReady,
     quranError,
     setInferenceSource,
+    setTilawaTier,
     setCompanionUrl,
     setSelectedTraceId,
     setEnableSanctuary,
     updateComfort,
+    resetSettings,
     setMode,
     setDisplayPreference,
     setTranslationId,
@@ -68,7 +71,7 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
 
   const sourceSummary =
     inferenceSource === "browser-worker"
-      ? "MIC"
+      ? `MIC (${tilawaTier.toUpperCase()})`
       : inferenceSource === "companion-ws"
         ? "COMPANION WS"
         : "DEMO REPLAY";
@@ -261,6 +264,26 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
                 ))}
               </div>
 
+              {inferenceSource === "browser-worker" && (
+                <div className="segmented-row" style={{ marginTop: 8 }}>
+                  {(
+                    [
+                      ["lite", "TILAWA LITE · 25MB (RECOMMENDED FOR QUEST)"],
+                      ["full", "TILAWA FULL · 68MB (HIGHER ACCURACY)"],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`seg-btn ${tilawaTier === id ? "seg-btn-active" : ""}`}
+                      onClick={() => setTilawaTier(id as TilawaTier)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {inferenceSource === "companion-ws" && (
                 <input
                   type="text"
@@ -368,6 +391,14 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
                   />
                   <span>Reduced motion</span>
                 </label>
+              </div>
+              <div className="comfort-row" style={{ marginTop: 6 }}>
+                <span className="mono-tag mono-tag-muted">
+                  SETTINGS AUTO-SAVE ON THIS DEVICE
+                </span>
+                <button type="button" className="seg-btn" onClick={resetSettings}>
+                  RESET DEFAULTS
+                </button>
               </div>
             </div>
           </div>
