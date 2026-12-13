@@ -6,14 +6,16 @@
   --border-strong: rgba(255, 255, 255, 0.92);
   --white: #ffffff;
   --ivory: #f5f5f2;
-  --emerald: #ffffff;
-  --emerald-bg: rgba(255, 255, 255, 0.16);
+  --accent-white: #ffffff;
+  --accent-white-bg: rgba(255, 255, 255, 0.16);
   --silver: #a0a6ad;
   --sage: #d8dce0;
   --amber: #d6a85c;
   --font-arabic: "Amiri Quran", "Scheherazade New", serif;
-  --font-latin: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-latin:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue",
+    system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, monospace;
 }
 
 * {
@@ -103,7 +105,7 @@ body,
 }
 
 .pixel-pip-ready {
-  background: var(--emerald);
+  background: var(--accent-white);
 }
 
 .pixel-pip-loading {
@@ -202,12 +204,11 @@ body,
 }
 
 .preview-attribution {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-latin);
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--silver);
-  opacity: 0.75;
+  opacity: 0.78;
 }
 
 /* Joined 3-column monochrome mode selector */
@@ -359,8 +360,8 @@ body,
 }
 
 .install-cta {
-  border-color: rgba(78, 201, 154, 0.55);
-  color: var(--emerald);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: var(--accent-white);
 }
 
 .primary-cta:disabled,
@@ -404,7 +405,7 @@ body,
   border: none;
   border-left: 1px solid var(--border);
   background: transparent;
-  color: var(--emerald);
+  color: var(--accent-white);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
@@ -416,7 +417,7 @@ body,
 }
 
 .demo-quick-btn:hover:not(:disabled) {
-  background: var(--emerald-bg);
+  background: var(--accent-white-bg);
 }
 
 /* Expandable Settings Grid */
@@ -661,7 +662,7 @@ body,
 }
 
 .status-dot-hearing {
-  background: var(--emerald);
+  background: var(--accent-white);
 }
 
 .status-dot-warn {

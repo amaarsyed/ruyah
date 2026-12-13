@@ -297,23 +297,23 @@ function drawCalmWaitingState(
     if (!isQuietIdle) {
       const whisper =
         state.runtimeState === "INITIALIZING"
-          ? "PREPARING ON-DEVICE ENGINE…"
+          ? "Preparing on-device engine…"
           : state.runtimeState === "PAUSED"
-            ? "PAUSED"
+            ? "Paused"
             : state.runtimeState === "ERROR"
-              ? state.errorMessage ?? "RECOGNITION ERROR"
+              ? state.errorMessage ?? "Recognition error"
               : state.observedPosition !== null
-                ? "CONTINUE RECITING TO LOCK SURAH…"
-                : "HEARING VOICE · IDENTIFYING…";
+                ? "Continue reciting to lock surah…"
+                : "Hearing voice · Identifying…";
 
-      ctx.font = `500 28px ${RUYAH_TYPOGRAPHY.monoFontFamily}`;
+      ctx.font = `500 30px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
       const lines = wrapLatinText(whisper, width - 260, (t) => ctx.measureText(t).width, 2);
       lines.forEach((line, idx) => {
         drawOpticalText(
           ctx,
           line,
           width / 2,
-          height / 2 + 24 + idx * 38,
+          height / 2 + 24 + idx * 40,
           state.runtimeState === "ERROR" ? RUYAH_PALETTE.warningAmber : RUYAH_PALETTE.activeWord,
           true,
         );
@@ -366,7 +366,7 @@ function drawCalmWaitingState(
         : RUYAH_PALETTE.secondaryText;
   ctx.fillRect(width / 2 - 8, pipY - 8, 16, 16);
 
-  ctx.font = `500 30px ${RUYAH_TYPOGRAPHY.monoFontFamily}`;
+  ctx.font = `500 32px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
   ctx.fillStyle = RUYAH_PALETTE.activeWord;
   const labelLines = wrapLatinText(label, width - 220, (t) => ctx.measureText(t).width, 2);
   labelLines.forEach((line, idx) => {
@@ -439,17 +439,17 @@ export function renderPresentationToCanvas(
   const headerBarBottom = 104;
   ctx.save();
   if (isFrameless) {
-    // Weightless centered floating surah tag — zero shaded bar or divider border
+    // Weightless centered floating surah tag in Apple SF Pro — zero shaded bar or divider border
     const metaY = 66;
     ctx.direction = "ltr";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `600 22px ${RUYAH_TYPOGRAPHY.monoFontFamily}`;
+    ctx.font = `500 ${RUYAH_TYPOGRAPHY.metadataPx}px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
     const tag =
       state.isHoldingLastConfirmed || state.runtimeState === "RESYNCHRONIZING"
-        ? `▪ ${current.surahNameTransliteration.toUpperCase()} · ${current.surahId}:${current.ayahId} · HOLDING VERIFIED AYAH`
-        : `▪ ${current.surahNameTransliteration.toUpperCase()} · ${current.surahId}:${current.ayahId} · ${current.surahNameArabic}`;
-    drawOpticalText(ctx, tag, centerX, metaY, "rgba(255, 255, 255, 0.80)", true);
+        ? `▪ ${current.surahNameTransliteration} · ${current.surahId}:${current.ayahId} · Holding verified ayah`
+        : `▪ ${current.surahNameTransliteration} · ${current.surahId}:${current.ayahId} · ${current.surahNameArabic}`;
+    drawOpticalText(ctx, tag, centerX, metaY, "rgba(255, 255, 255, 0.84)", true);
   } else {
     ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
     ctx.fillRect(
@@ -466,17 +466,17 @@ export function renderPresentationToCanvas(
 
     ctx.direction = "ltr";
     ctx.textBaseline = "middle";
-    ctx.font = `600 ${RUYAH_TYPOGRAPHY.metadataPx}px ${RUYAH_TYPOGRAPHY.monoFontFamily}`;
+    ctx.font = `600 ${RUYAH_TYPOGRAPHY.metadataPx}px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
     ctx.fillStyle = RUYAH_PALETTE.activeWord;
     ctx.textAlign = "left";
-    const headerLeft = `SURAH ${current.surahNameTransliteration.toUpperCase()} · ${current.surahId}:${current.ayahId}`;
+    const headerLeft = `Surah ${current.surahNameTransliteration} · ${current.surahId}:${current.ayahId}`;
     ctx.fillText(headerLeft, 84, 62);
 
     if (state.isHoldingLastConfirmed || state.runtimeState === "RESYNCHRONIZING") {
       ctx.textAlign = "right";
       ctx.fillStyle = RUYAH_PALETTE.secondaryText;
-      ctx.font = `500 22px ${RUYAH_TYPOGRAPHY.monoFontFamily}`;
-      ctx.fillText("HOLDING VERIFIED AYAH · LISTENING…", dims.width - 62, 62);
+      ctx.font = `500 22px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
+      ctx.fillText("Holding verified ayah · Listening…", dims.width - 62, 62);
     } else {
       ctx.direction = "rtl";
       ctx.textAlign = "right";
@@ -696,11 +696,11 @@ export function renderPresentationToCanvas(
       drawOpticalText(ctx, line, centerX, startY + i * 62, RUYAH_PALETTE.activeWord, isFrameless);
     });
 
-    // Monospace translator attribution footer
-    ctx.font = `500 20px ${RUYAH_TYPOGRAPHY.monoFontFamily}`;
+    // Apple SF Pro translator attribution footer
+    ctx.font = `400 22px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
     drawOpticalText(
       ctx,
-      current.translatorAttribution.toUpperCase(),
+      current.translatorAttribution,
       centerX,
       dims.height - 76,
       secondaryTextColor,
