@@ -30,10 +30,8 @@ export function QuranSpatialPanel({ presentation, comfort }: QuranSpatialPanelPr
       return;
     }
     let cancelled = false;
-    void Promise.all([
-      document.fonts.load('400 72px "Amiri Quran"'),
-      document.fonts.load('400 32px "Inter"'),
-    ])
+    void document.fonts
+      .load('400 72px "Amiri Quran"')
       .catch(() => {})
       .finally(() => {
         if (!cancelled) setFontReady(true);

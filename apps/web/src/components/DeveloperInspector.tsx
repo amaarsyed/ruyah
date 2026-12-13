@@ -60,7 +60,7 @@ export function DeveloperInspector() {
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <strong style={{ letterSpacing: "0.08em", color: "#4EC99A" }}>
+        <strong style={{ letterSpacing: "0.08em", color: "#FFFFFF" }}>
           RUYAH INSPECTOR (Shift+D)
         </strong>
         <div style={{ display: "flex", gap: 6 }}>
@@ -149,7 +149,7 @@ export function DeveloperInspector() {
             style={{
               width: `${audioBarPct}%`,
               height: "100%",
-              background: "#4EC99A",
+              background: "#FFFFFF",
             }}
           />
         </div>
@@ -193,7 +193,7 @@ export function DeveloperInspector() {
               background: "rgba(255,255,255,0.03)",
               borderLeft:
                 ev.type === "VerseChanged" || ev.type === "PositionConfirmed"
-                  ? "2px solid #4EC99A"
+                  ? "2px solid #FFFFFF"
                   : ev.type === "RuntimeError" || ev.type === "TrackingLost"
                     ? "2px solid #D6A85C"
                     : "2px solid rgba(255,255,255,0.15)",
@@ -213,7 +213,7 @@ export function DeveloperInspector() {
               </div>
             )}
             {ev.type === "PositionConfirmed" && (
-              <div style={{ color: "#4EC99A" }}>
+              <div style={{ color: "#FFFFFF" }}>
                 {ev.position.surahId}:{ev.position.ayahId} w={ev.position.wordIndex ?? "-"} (
                 {ev.reason})
               </div>

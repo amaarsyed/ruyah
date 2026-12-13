@@ -35,13 +35,14 @@ export const RUYAH_PALETTE = {
 
 export const RUYAH_TYPOGRAPHY = {
   arabicFontFamily: '"Amiri Quran", "Scheherazade New", "Traditional Arabic", serif',
-  latinFontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-  monoFontFamily: '"SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace',
+  latinFontFamily:
+    '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif',
+  monoFontFamily: '"SF Mono", ui-monospace, Menlo, Monaco, monospace',
   arabicBasePx: 92,
   arabicSurroundingPx: 50,
   translationAmbientPx: 38,
   translationPrimaryPx: 48,
-  metadataPx: 24,
+  metadataPx: 25,
 } as const;
 
 export const RUYAH_MOTION = {
