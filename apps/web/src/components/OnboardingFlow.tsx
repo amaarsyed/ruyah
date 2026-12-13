@@ -339,8 +339,8 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
                 <input
                   type="range"
                   className="pixel-range"
-                  min="1.2"
-                  max="2.5"
+                  min="0.85"
+                  max="2.2"
                   step="0.05"
                   value={comfort.distanceM}
                   onChange={(e) => updateComfort({ distanceM: Number(e.target.value) })}
@@ -353,8 +353,8 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
                 <input
                   type="range"
                   className="pixel-range"
-                  min="-20"
-                  max="0"
+                  min="-18"
+                  max="8"
                   step="1"
                   value={comfort.verticalOffsetDeg}
                   onChange={(e) => updateComfort({ verticalOffsetDeg: Number(e.target.value) })}

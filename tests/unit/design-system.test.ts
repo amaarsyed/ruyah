@@ -51,15 +51,28 @@ describe("Spatial Design System, RTL Arabic Wrapping & Anchoring Math", () => {
     expect(wrappedTrans.length).toBeLessThanOrEqual(3);
   });
 
-  it("places panel below gaze at configured distance and respects angular deadzone", () => {
+  it("places panel upright and zoomed-in, follows downward gaze pitch, and respects deadzone", () => {
     const headPos = new THREE.Vector3(0, 1.6, 0);
     const headQuat = new THREE.Quaternion();
     const pose = computeComfortPose(headPos, headQuat, DEFAULT_COMFORT_SETTINGS);
 
-    // Distance from head to panel matches distanceM (1.75 m) and sits below eye level (-12 deg)
+    // Distance matches zoomed-in default (1.15 m) and sits subtly below eye line (-4 deg)
     expect(pose.position.distanceTo(headPos)).toBeCloseTo(DEFAULT_COMFORT_SETTINGS.distanceM, 4);
     expect(pose.position.y).toBeLessThan(headPos.y);
     expect(pose.position.z).toBeLessThan(0);
+
+    // Panel hangs strictly upright (zero backward lectern tilt: forward normal has y === 0)
+    const panelNormal = new THREE.Vector3(0, 0, 1).applyQuaternion(pose.quaternion);
+    expect(Math.abs(panelNormal.y)).toBeLessThan(1e-5);
+
+    // Looking down 20 deg brings the panel down in front of the user's gaze at exact distanceM
+    const lookDown = new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(1, 0, 0),
+      (-20 * Math.PI) / 180,
+    );
+    const downPose = computeComfortPose(headPos, lookDown, DEFAULT_COMFORT_SETTINGS);
+    expect(downPose.position.distanceTo(headPos)).toBeCloseTo(DEFAULT_COMFORT_SETTINGS.distanceM, 4);
+    expect(downPose.position.y).toBeLessThan(pose.position.y - 0.25);
 
     // Small 5 deg head yaw stays inside 12 deg deadzone (no jitter)
     const smallTurn = new THREE.Quaternion().setFromAxisAngle(

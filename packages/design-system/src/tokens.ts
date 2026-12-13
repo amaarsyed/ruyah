@@ -33,9 +33,9 @@ export const RUYAH_MOTION = {
 } as const;
 
 export const RUYAH_SPATIAL_LIMITS = {
-  distanceM: { min: 1.2, max: 2.5, default: 1.75 },
-  verticalOffsetDeg: { min: -20, max: 0, default: -12 },
-  angularWidthDeg: { min: 20, max: 42, default: 30 },
+  distanceM: { min: 0.85, max: 2.2, default: 1.15 },
+  verticalOffsetDeg: { min: -18, max: 8, default: -4 },
+  angularWidthDeg: { min: 26, max: 54, default: 42 },
   scale: { min: 0.75, max: 1.4, default: 1.0 },
 } as const;
 
