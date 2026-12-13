@@ -9,7 +9,21 @@ if (!rootEl) {
 
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
   window.addEventListener("load", () => {
-    void navigator.serviceWorker.register("/sw.js").catch(() => {});
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloadedForUpdate = false;
+
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      // When a new Service Worker takes control over an older cached shell, reload once immediately
+      if (hadController && !reloadedForUpdate) {
+        reloadedForUpdate = true;
+        window.location.reload();
+      }
+    });
+
+    void navigator.serviceWorker
+      .register("/sw.js", { updateViaCache: "none" })
+      .then((reg) => reg.update())
+      .catch(() => {});
   });
 }
 
