@@ -85,7 +85,7 @@ export function DesktopPresentationView({
             style={
               !reducedMotion && levelNorm > 0.04
                 ? {
-                    boxShadow: `0 0 0 ${Math.round(4 + levelNorm * 12)}px rgba(109, 207, 159, 0.22)`,
+                    boxShadow: `0 0 0 ${Math.round(4 + levelNorm * 12)}px rgba(255, 255, 255, 0.22)`,
                   }
                 : undefined
             }

@@ -1,26 +1,35 @@
 import type { SpatialComfortSettings } from "@ruyah/protocol";
 
 export const RUYAH_PALETTE = {
-  primaryText: "#F5F1E8",
-  activeWord: "#4EC99A",
-  activeWordGlow: "rgba(78, 201, 154, 0.22)",
-  secondaryText: "#A8B0B8",
-  mutedAyahText: "rgba(245, 241, 232, 0.42)",
-  surfaceCharcoal: "rgba(18, 20, 24, 0.78)",
-  surfaceAmbient: "rgba(14, 16, 20, 0.62)",
-  surfaceDeep: "#0D0F12",
-  accentSage: "#7B9E89",
-  hairlineBorder: "rgba(245, 241, 232, 0.10)",
+  /** Pure luminous white-ish primary text for maximum VR contrast */
+  primaryText: "#F5F5F2",
+  /** Slightly softened off-white for non-active words so the active word pops in monochrome */
+  inactiveWord: "rgba(245, 245, 242, 0.66)",
+  /** Pure crisp white for the currently recited word */
+  activeWord: "#FFFFFF",
+  /** Subtle frosted white highlight band behind the active word */
+  activeWordGlow: "rgba(255, 255, 255, 0.16)",
+  /** Crisp pure white accent line & corner pips */
+  activeUnderline: "#FFFFFF",
+  secondaryText: "#A6ABB2",
+  mutedAyahText: "rgba(245, 245, 242, 0.34)",
+  surfaceCharcoal: "rgba(4, 4, 6, 0.86)",
+  surfaceAmbient: "rgba(0, 0, 0, 0.76)",
+  surfaceDeep: "#000000",
+  accentSage: "#D8DCE0",
+  hairlineBorder: "rgba(255, 255, 255, 0.24)",
+  subtleDivider: "rgba(255, 255, 255, 0.12)",
   warningAmber: "#D6A85C",
 } as const;
 
 export const RUYAH_TYPOGRAPHY = {
   arabicFontFamily: '"Amiri Quran", "Scheherazade New", "Traditional Arabic", serif',
   latinFontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-  arabicBasePx: 74,
-  arabicSurroundingPx: 44,
-  translationAmbientPx: 32,
-  translationPrimaryPx: 42,
+  monoFontFamily: '"SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace',
+  arabicBasePx: 92,
+  arabicSurroundingPx: 50,
+  translationAmbientPx: 38,
+  translationPrimaryPx: 48,
   metadataPx: 24,
 } as const;
 
