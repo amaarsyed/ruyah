@@ -82,27 +82,25 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
         ? "SAHEEH"
         : "PICKTHALL";
 
+  const surfaceSummary =
+    comfort.surfaceStyle === "frameless"
+      ? "TRANSPARENT"
+      : comfort.surfaceStyle === "mist"
+        ? "MIST"
+        : "FRAMED";
+
   return (
     <main className={`onboarding-shell ${comfort.reducedMotion ? "reduced-motion" : ""}`}>
       <section className="onboarding-card">
-        <span className="corner-pip corner-tl" aria-hidden="true" />
-        <span className="corner-pip corner-tr" aria-hidden="true" />
-        <span className="corner-pip corner-bl" aria-hidden="true" />
-        <span className="corner-pip corner-br" aria-hidden="true" />
-
         <header className="home-topbar">
           <div className="brand-mark-row">
             <LivingPixelMark reducedMotion={comfort.reducedMotion} />
           </div>
-          <div className="status-chip" role="status">
-            <span
-              className={`pixel-pip ${quranReady ? "pixel-pip-ready" : "pixel-pip-loading"}`}
-              aria-hidden="true"
-            />
-            <span className="mono-tag">
-              {quranReady ? "OFFLINE · 6,236 AYAHS" : "LOADING DATASET…"}
+          {!quranReady && (
+            <span className="mono-tag mono-tag-muted" role="status">
+              LOADING DATASET…
             </span>
-          </div>
+          )}
         </header>
 
         <div className="brand-header">
@@ -189,7 +187,7 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
           >
             <span className="mono-tag">{showCustomize ? "[ − ] HIDE SETTINGS" : "[ + ] CUSTOMIZE"}</span>
             <span className="mono-tag mono-tag-muted">
-              {sourceSummary} · {transSummary} · {comfort.distanceM.toFixed(2)}M
+              {sourceSummary} · {transSummary} · {surfaceSummary} · {comfort.distanceM.toFixed(2)}M
             </span>
           </button>
           <button
@@ -313,6 +311,32 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
 
             <div className="config-group">
               <label className="config-label">SPATIAL COMFORT &amp; ACCESSIBILITY</label>
+              <div className="comfort-row">
+                <span className="mono-tag mono-tag-muted">VR BACKDROP</span>
+                <div className="segmented-row">
+                  <button
+                    type="button"
+                    className={`seg-btn ${comfort.surfaceStyle === "frameless" ? "seg-btn-active" : ""}`}
+                    onClick={() => updateComfort({ surfaceStyle: "frameless" })}
+                  >
+                    TRANSPARENT
+                  </button>
+                  <button
+                    type="button"
+                    className={`seg-btn ${comfort.surfaceStyle === "mist" ? "seg-btn-active" : ""}`}
+                    onClick={() => updateComfort({ surfaceStyle: "mist" })}
+                  >
+                    SOFT MIST
+                  </button>
+                  <button
+                    type="button"
+                    className={`seg-btn ${comfort.surfaceStyle === "framed" ? "seg-btn-active" : ""}`}
+                    onClick={() => updateComfort({ surfaceStyle: "framed" })}
+                  >
+                    FRAMED BOX
+                  </button>
+                </div>
+              </div>
               <div className="comfort-row">
                 <span className="mono-tag mono-tag-muted">ANCHORING</span>
                 <div className="segmented-row">

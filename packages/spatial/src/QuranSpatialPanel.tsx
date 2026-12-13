@@ -66,7 +66,7 @@ export function QuranSpatialPanel({ presentation, comfort }: QuranSpatialPanelPr
   }, [canvasAndTexture]);
 
   useEffect(() => {
-    renderPresentationToCanvas(canvasAndTexture.canvas, presentation);
+    renderPresentationToCanvas(canvasAndTexture.canvas, presentation, comfort.surfaceStyle);
     canvasAndTexture.texture.needsUpdate = true;
 
     const ayahKey = presentation.currentAyah
@@ -84,7 +84,7 @@ export function QuranSpatialPanel({ presentation, comfort }: QuranSpatialPanelPr
     } else if (surahId === null) {
       lastSurahIdRef.current = null;
     }
-  }, [canvasAndTexture, presentation, fontReady]);
+  }, [canvasAndTexture, presentation, comfort.surfaceStyle, fontReady]);
 
   useFrame(() => {
     const mat = materialRef.current;

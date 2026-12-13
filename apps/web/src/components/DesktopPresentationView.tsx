@@ -1,9 +1,14 @@
-import type { CanonicalAyahView, PresentationState } from "@ruyah/protocol";
+import type {
+  CanonicalAyahView,
+  PresentationState,
+  SpatialSurfaceStyle,
+} from "@ruyah/protocol";
 import { BISMILLAH_UTHMANI } from "@ruyah/quran";
 
 export interface DesktopPresentationViewProps {
   readonly presentation: PresentationState;
   readonly reducedMotion: boolean;
+  readonly surfaceStyle?: SpatialSurfaceStyle;
 }
 
 function ArabicWordsLine({
@@ -44,15 +49,24 @@ function ArabicWordsLine({
 export function DesktopPresentationView({
   presentation,
   reducedMotion,
+  surfaceStyle = "frameless",
 }: DesktopPresentationViewProps) {
   const { currentAyah, previousAyah, nextAyah, mode, displayPreference, activeWordIndex } =
     presentation;
   const showArabic = displayPreference !== "translation-only";
   const showTranslation = displayPreference !== "arabic-only";
+  const isFrameless = surfaceStyle !== "framed";
+  const surfaceClass = isFrameless ? "surface-frameless" : "surface-framed";
 
   if (!currentAyah) {
     const hearingVoice = presentation.audioActivityDbfs > -55;
     const levelNorm = Math.max(0, Math.min(1, (presentation.audioActivityDbfs + 60) / 45));
+    const isQuietIdle =
+      isFrameless &&
+      presentation.runtimeState === "LISTENING" &&
+      !hearingVoice &&
+      presentation.observedPosition === null;
+
     const statusText =
       presentation.runtimeState === "INITIALIZING"
         ? "Preparing offline Qur'an recognition engine…"
@@ -61,9 +75,9 @@ export function DesktopPresentationView({
           : presentation.runtimeState === "ERROR"
             ? presentation.errorMessage ?? "Unable to start recognition"
             : presentation.observedPosition !== null
-              ? "Recitation heard · Continue reciting to lock surah…"
+              ? "Continue reciting to lock surah…"
               : presentation.runtimeState === "ACQUIRING_POSITION" || hearingVoice
-                ? "Hearing your voice · Identifying recitation…"
+                ? "Hearing voice · Identifying…"
                 : "Listening quietly for recitation…";
 
     const subtitleText =
@@ -73,7 +87,7 @@ export function DesktopPresentationView({
 
     return (
       <div className={`desktop-stage ${reducedMotion ? "reduced-motion" : ""}`}>
-        <div className="calm-card waiting-card">
+        <div className={`calm-card waiting-card ${surfaceClass}`}>
           <span
             className={`status-dot ${
               presentation.runtimeState === "ERROR"
@@ -90,8 +104,8 @@ export function DesktopPresentationView({
                 : undefined
             }
           />
-          <p className="waiting-title">{statusText}</p>
-          <p className="waiting-subtitle">{subtitleText}</p>
+          {!isQuietIdle && <p className="waiting-title">{statusText}</p>}
+          {!isFrameless && <p className="waiting-subtitle">{subtitleText}</p>}
         </div>
       </div>
     );
@@ -99,7 +113,7 @@ export function DesktopPresentationView({
 
   return (
     <div className={`desktop-stage ${reducedMotion ? "reduced-motion" : ""}`}>
-      <div className={`calm-card mode-${mode}`}>
+      <div className={`calm-card mode-${mode} ${surfaceClass}`}>
         <header className="ayah-meta">
           <span>
             {currentAyah.surahNameTransliteration} · {currentAyah.surahId}:{currentAyah.ayahId}

@@ -26,7 +26,7 @@ export type InferenceSource = "browser-worker" | "companion-ws" | "demo-playback
 export type TilawaTier = "lite" | "full";
 export type ViewSurface = "onboarding" | "spatial-xr" | "desktop";
 
-const SETTINGS_STORAGE_KEY = "ruyah.settings.v2";
+const SETTINGS_STORAGE_KEY = "ruyah.settings.v3";
 
 interface PersistedSettings {
   mode?: PresentationMode;
@@ -90,6 +90,13 @@ function loadPersistedSettings(): PersistedSettings {
       } = {};
       if (c.anchoringMode === "soft-follow" || c.anchoringMode === "world-locked") {
         comfort.anchoringMode = c.anchoringMode;
+      }
+      if (
+        c.surfaceStyle === "frameless" ||
+        c.surfaceStyle === "mist" ||
+        c.surfaceStyle === "framed"
+      ) {
+        comfort.surfaceStyle = c.surfaceStyle;
       }
       if (typeof c.distanceM === "number" && c.distanceM >= 0.85 && c.distanceM <= 2.2) {
         comfort.distanceM = c.distanceM;

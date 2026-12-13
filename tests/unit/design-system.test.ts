@@ -4,10 +4,14 @@ import { describe, expect, it } from "vitest";
 import {
   angularDegToMeters,
   measureRtlWordSpan,
+  renderPresentationToCanvas,
   selectArabicLineWindow,
   wrapLatinText,
 } from "../../packages/design-system/src/index.js";
-import { DEFAULT_COMFORT_SETTINGS } from "../../packages/protocol/src/index.js";
+import {
+  DEFAULT_COMFORT_SETTINGS,
+  type PresentationState,
+} from "../../packages/protocol/src/index.js";
 import { createNodeQuranResolver } from "../../packages/quran/src/node-loader.js";
 import {
   computeComfortPose,
@@ -87,5 +91,81 @@ describe("Spatial Design System, RTL Arabic Wrapping & Anchoring Math", () => {
       (25 * Math.PI) / 180,
     );
     expect(exceedsAnchoringDeadzone(headPos, largeTurn, pose.position)).toBe(true);
+  });
+
+  it("defaults to frameless transparent mode and draws zero container box or border in waiting & active states", () => {
+    expect(DEFAULT_COMFORT_SETTINGS.surfaceStyle).toBe("frameless");
+
+    const strokeRectCalls: number[][] = [];
+    const fillRectCalls: number[][] = [];
+    const mockCtx = {
+      clearRect: () => {},
+      save: () => {},
+      restore: () => {},
+      beginPath: () => {},
+      rect: () => {},
+      clip: () => {},
+      arc: () => {},
+      fill: () => {},
+      translate: () => {},
+      scale: () => {},
+      fillText: () => {},
+      measureText: (t: string) => ({ width: t.length * 18 }),
+      strokeRect: (...args: number[]) => strokeRectCalls.push(args),
+      fillRect: (...args: number[]) => fillRectCalls.push(args),
+      fillStyle: "",
+      strokeStyle: "",
+      lineWidth: 1,
+      font: "",
+      direction: "ltr",
+      textAlign: "center",
+      textBaseline: "middle",
+      shadowColor: "",
+      shadowBlur: 0,
+      shadowOffsetX: 0,
+      shadowOffsetY: 0,
+    };
+    const mockCanvas = {
+      width: 0,
+      height: 0,
+      getContext: () => mockCtx,
+    } as unknown as HTMLCanvasElement;
+
+    const waitingState: PresentationState = {
+      runtimeState: "LISTENING",
+      mode: "follow-along",
+      displayPreference: "both",
+      translationId: "en-saheeh",
+      confirmedPosition: null,
+      observedPosition: null,
+      previousAyah: null,
+      currentAyah: null,
+      nextAyah: null,
+      activeWordIndex: null,
+      isHoldingLastConfirmed: false,
+      audioActivityDbfs: -80,
+      executionProvider: "wasm",
+      modelVersion: "tilawa-v2",
+      errorMessage: null,
+      updatedAtMs: 0,
+    };
+
+    renderPresentationToCanvas(mockCanvas, waitingState, "frameless");
+    expect(strokeRectCalls.length).toBe(0);
+    expect(fillRectCalls.every(([, , w, h]) => w < 100 && h < 100)).toBe(true);
+
+    strokeRectCalls.length = 0;
+    fillRectCalls.length = 0;
+    const activeState: PresentationState = {
+      ...waitingState,
+      runtimeState: "TRACKING",
+      currentAyah: quran.getAyahView(1, 2, "en-saheeh"),
+      activeWordIndex: 2,
+    };
+
+    renderPresentationToCanvas(mockCanvas, activeState, "frameless");
+    expect(strokeRectCalls.length).toBe(0);
+    // No large backdrop box fillRect (only crisp 4px underline & 3px progress hairline)
+    expect(fillRectCalls.every(([, , , h]) => h <= 10)).toBe(true);
   });
 });

@@ -4,15 +4,26 @@ export const RUYAH_PALETTE = {
   /** Pure luminous white-ish primary text for maximum VR contrast */
   primaryText: "#F5F5F2",
   /** Slightly softened off-white for non-active words so the active word pops in monochrome */
-  inactiveWord: "rgba(245, 245, 242, 0.66)",
+  inactiveWord: "rgba(245, 245, 242, 0.68)",
   /** Pure crisp white for the currently recited word */
   activeWord: "#FFFFFF",
-  /** Subtle frosted white highlight band behind the active word */
+  /** Subtle frosted white highlight band behind the active word (framed mode / voice halo) */
   activeWordGlow: "rgba(255, 255, 255, 0.16)",
+  /** Subtle luminous white optical glow behind active word in frameless mode */
+  activeWordOpticalGlow: "rgba(255, 255, 255, 0.45)",
   /** Crisp pure white accent line & corner pips */
   activeUnderline: "#FFFFFF",
   secondaryText: "#A6ABB2",
+  /** Higher-contrast silver-white for frameless transparent passthrough translation */
+  framelessSecondaryText: "rgba(238, 240, 242, 0.88)",
   mutedAyahText: "rgba(245, 245, 242, 0.34)",
+  /** Slightly brighter muted ayah text for legibility over transparent passthrough */
+  framelessMutedAyahText: "rgba(245, 245, 242, 0.48)",
+  /** Dual-pass optical shadows that keep transparent floating typography legible over bright walls */
+  textShadowDeep: "rgba(0, 0, 0, 0.90)",
+  textShadowTight: "rgba(0, 0, 0, 0.96)",
+  /** Optional edge-less radial mist tint for sunlit passthrough rooms */
+  mistCenter: "rgba(0, 0, 0, 0.44)",
   surfaceCharcoal: "rgba(4, 4, 6, 0.86)",
   surfaceAmbient: "rgba(0, 0, 0, 0.76)",
   surfaceDeep: "#000000",

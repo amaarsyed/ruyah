@@ -156,6 +156,7 @@ export function App() {
         <DesktopPresentationView
           presentation={presentation}
           reducedMotion={comfort.reducedMotion}
+          surfaceStyle={comfort.surfaceStyle}
         />
       )}
 
