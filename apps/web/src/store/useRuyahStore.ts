@@ -85,7 +85,9 @@ function loadPersistedSettings(): PersistedSettings {
     }
     if (parsed.comfort && typeof parsed.comfort === "object") {
       const c = parsed.comfort as Record<string, unknown>;
-      const comfort: Partial<SpatialComfortSettings> = {};
+      const comfort: {
+        -readonly [K in keyof SpatialComfortSettings]?: SpatialComfortSettings[K];
+      } = {};
       if (c.anchoringMode === "soft-follow" || c.anchoringMode === "world-locked") {
         comfort.anchoringMode = c.anchoringMode;
       }
