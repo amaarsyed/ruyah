@@ -44,7 +44,8 @@ function ArabicWordsLine({
 
 /**
  * Calm desktop companion renderer consuming the exact same PresentationState
- * as the WebXR spatial overlay across Ambient, Follow-Along, and Translation modes.
+ * and visual language as the WebXR spatial overlay across Ambient, Follow-Along,
+ * and Translation modes (frameless transparent monochrome, Apple SF Pro + Amiri Quran).
  */
 export function DesktopPresentationView({
   presentation,
@@ -56,7 +57,12 @@ export function DesktopPresentationView({
   const showArabic = displayPreference !== "translation-only";
   const showTranslation = displayPreference !== "arabic-only";
   const isFrameless = surfaceStyle !== "framed";
-  const surfaceClass = isFrameless ? "surface-frameless" : "surface-framed";
+  const surfaceClass =
+    surfaceStyle === "framed"
+      ? "surface-framed"
+      : surfaceStyle === "mist"
+        ? "surface-frameless surface-mist"
+        : "surface-frameless";
 
   if (!currentAyah) {
     const hearingVoice = presentation.audioActivityDbfs > -55;
@@ -69,11 +75,11 @@ export function DesktopPresentationView({
 
     const statusText =
       presentation.runtimeState === "INITIALIZING"
-        ? "Preparing offline Qur'an recognition engine…"
+        ? "Preparing on-device engine…"
         : presentation.runtimeState === "PAUSED"
-          ? "Session paused"
+          ? "Paused"
           : presentation.runtimeState === "ERROR"
-            ? presentation.errorMessage ?? "Unable to start recognition"
+            ? presentation.errorMessage ?? "Recognition error"
             : presentation.observedPosition !== null
               ? "Continue reciting to lock surah…"
               : presentation.runtimeState === "ACQUIRING_POSITION" || hearingVoice
@@ -94,12 +100,14 @@ export function DesktopPresentationView({
                 ? "status-dot-warn"
                 : hearingVoice || presentation.observedPosition !== null
                   ? "status-dot-hearing"
-                  : ""
+                  : isQuietIdle
+                    ? "status-dot-idle"
+                    : ""
             }`}
             style={
               !reducedMotion && levelNorm > 0.04
                 ? {
-                    boxShadow: `0 0 0 ${Math.round(4 + levelNorm * 12)}px rgba(255, 255, 255, 0.22)`,
+                    boxShadow: `0 0 0 ${Math.round(4 + levelNorm * 14)}px rgba(255, 255, 255, 0.18)`,
                   }
                 : undefined
             }
@@ -111,22 +119,50 @@ export function DesktopPresentationView({
     );
   }
 
+  const totalWords = currentAyah.words.length;
+  const progressRatio =
+    totalWords > 0 && activeWordIndex !== null
+      ? Math.max(0.06, Math.min(1, activeWordIndex / totalWords))
+      : 0.06;
+
   return (
     <div className={`desktop-stage ${reducedMotion ? "reduced-motion" : ""}`}>
-      <div className={`calm-card mode-${mode} ${surfaceClass}`}>
-        <header className="ayah-meta">
-          <span>
-            {currentAyah.surahNameTransliteration} · {currentAyah.surahId}:{currentAyah.ayahId}
-          </span>
-          {presentation.isHoldingLastConfirmed ||
-          presentation.runtimeState === "RESYNCHRONIZING" ? (
-            <span className="holding-pill">Holding verified ayah · Listening…</span>
-          ) : (
-            <span dir="rtl" lang="ar" className="surah-arabic-meta">
-              {currentAyah.surahNameArabic}
+      <div
+        key={`surah-${currentAyah.surahId}`}
+        className={`calm-card mode-${mode} ${surfaceClass} desktop-surah-enter`}
+      >
+        {isFrameless ? (
+          <header className="ayah-meta ayah-meta-centered">
+            <span className="ayah-meta-pip" aria-hidden="true" />
+            <span>
+              {currentAyah.surahNameTransliteration} · {currentAyah.surahId}:{currentAyah.ayahId}
             </span>
-          )}
-        </header>
+            <span aria-hidden="true">·</span>
+            {presentation.isHoldingLastConfirmed ||
+            presentation.runtimeState === "RESYNCHRONIZING" ? (
+              <span className="holding-pill">Holding verified ayah</span>
+            ) : (
+              <span dir="rtl" lang="ar" className="surah-arabic-meta">
+                {currentAyah.surahNameArabic}
+              </span>
+            )}
+          </header>
+        ) : (
+          <header className="ayah-meta">
+            <span>
+              Surah {currentAyah.surahNameTransliteration} · {currentAyah.surahId}:
+              {currentAyah.ayahId}
+            </span>
+            {presentation.isHoldingLastConfirmed ||
+            presentation.runtimeState === "RESYNCHRONIZING" ? (
+              <span className="holding-pill">Holding verified ayah · Listening…</span>
+            ) : (
+              <span dir="rtl" lang="ar" className="surah-arabic-meta">
+                {currentAyah.surahNameArabic}
+              </span>
+            )}
+          </header>
+        )}
 
         {currentAyah.showBismillahHeader && showArabic && (
           <p dir="rtl" lang="ar" className="bismillah-header">
@@ -162,6 +198,16 @@ export function DesktopPresentationView({
         {mode === "translation" && showTranslation && (
           <footer className="translator-footer">{currentAyah.translatorAttribution}</footer>
         )}
+
+        <div
+          className={`desktop-progress-track ${isFrameless ? "desktop-progress-centered" : ""}`}
+          aria-hidden="true"
+        >
+          <div
+            className="desktop-progress-fill"
+            style={{ width: `${Math.round(progressRatio * 100)}%` }}
+          />
+        </div>
       </div>
     </div>
   );
