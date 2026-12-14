@@ -42,5 +42,8 @@
     "onlyBuiltDependencies": [
       "onnxruntime-node"
     ]
+  },
+  "dependencies": {
+    "@quranjs/api": "4.2.0"
   }
 }

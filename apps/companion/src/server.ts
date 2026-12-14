@@ -51,7 +51,8 @@ export class CompanionServer {
     const t0 = Date.now();
     this.tilawa = await createTilawa({
       tier: this.options.tier ?? "lite",
-      models: "v2",
+      models: "v3",
+      telemetry: false,
       ...(this.options.cacheDir ? { cacheDir: this.options.cacheDir } : {}),
     });
     const caps = this.tilawa.capabilities;

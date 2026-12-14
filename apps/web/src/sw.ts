@@ -89,8 +89,13 @@ sw.addEventListener("fetch", (event: FetchEvent) => {
 
   if (!isCacheableStatic) return;
 
-  // Never cache the service worker script itself inside CacheStorage
-  if (url.origin === sw.location.origin && url.pathname === "/sw.js") return;
+  // Never intercept or cache dynamic server-side API routes or the service worker script itself
+  if (
+    url.origin === sw.location.origin &&
+    (url.pathname === "/sw.js" || url.pathname.startsWith("/api/"))
+  ) {
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cached) => {

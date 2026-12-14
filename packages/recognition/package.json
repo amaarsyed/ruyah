@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@ruyah/protocol": "workspace:*",
-    "@tilawa/core": "2.1.0",
+    "@tilawa/core": "2.4.0",
     "onnxruntime-node": "1.31.1",
     "onnxruntime-web": "1.31.1"
   }

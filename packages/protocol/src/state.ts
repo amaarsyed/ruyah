@@ -37,6 +37,12 @@ export interface SpatialComfortSettings {
   readonly reducedMotion: boolean;
 }
 
+export interface WordInsight {
+  readonly position: number;
+  readonly translation: string | null;
+  readonly transliteration: string | null;
+}
+
 export interface CanonicalAyahView {
   readonly surahId: number;
   readonly ayahId: number;
@@ -49,6 +55,8 @@ export interface CanonicalAyahView {
   readonly translationText: string;
   readonly translationId: TranslationId;
   readonly translatorAttribution: string;
+  /** Optional scholar-reviewed word-by-word meaning & transliteration from Quran Foundation API */
+  readonly wordInsights?: readonly WordInsight[];
 }
 
 export interface PresentationState {

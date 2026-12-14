@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      '@quranjs/api':
+        specifier: 4.2.0
+        version: 4.2.0
     devDependencies:
       '@eslint/js':
         specifier: 10.0.1
@@ -57,8 +61,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/recognition
       '@tilawa/core':
-        specifier: 2.1.0
-        version: 2.1.0(onnxruntime-node@1.31.1)(onnxruntime-web@1.31.1)
+        specifier: 2.4.0
+        version: 2.4.0(onnxruntime-node@1.31.1)(onnxruntime-web@1.31.1)
       onnxruntime-node:
         specifier: 1.31.1
         version: 1.31.1
@@ -177,8 +181,8 @@ importers:
         specifier: workspace:*
         version: link:../protocol
       '@tilawa/core':
-        specifier: 2.1.0
-        version: 2.1.0(onnxruntime-node@1.31.1)(onnxruntime-web@1.31.1)
+        specifier: 2.4.0
+        version: 2.4.0(onnxruntime-node@1.31.1)(onnxruntime-web@1.31.1)
       onnxruntime-node:
         specifier: 1.31.1
         version: 1.31.1
@@ -415,6 +419,10 @@ packages:
   '@protobufjs/utf8@1.1.2':
     resolution: {integrity: sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug==}
 
+  '@quranjs/api@4.2.0':
+    resolution: {integrity: sha512-r19JBvlMqrKIfprwSNxYq4ClKAj9z/Y88hfBl8Ybym4nVdM73KpcVLc1oaS3bijHNgnYjKD4SHUlAKTpV/zaUg==}
+    engines: {node: '>=18'}
+
   '@react-three/drei@10.7.9':
     resolution: {integrity: sha512-wP4Y6o58KFi+hT1zCfjJarRtPCT6WW/lo53WMiA/aCORuUvBzW916XsCtadnIB1KB+3IQNcDU5JeVh/gYb8MYw==}
     peerDependencies:
@@ -563,8 +571,8 @@ packages:
   '@rolldown/pluginutils@1.1.1':
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
-  '@tilawa/core@2.1.0':
-    resolution: {integrity: sha512-jPEiTIPPXfJFg+QI4g0jSvnLhziFUkxGQ0Xu/6WruPYK5BAW05DUEdkFgBtS0iaqXPSR+MyIm+/JVxkPNBhT5Q==}
+  '@tilawa/core@2.4.0':
+    resolution: {integrity: sha512-ECtf7e/qpFLUZ41/s3Y4LelecrBEVj/3o0VbH8CmhRJaomGeOxCaglqK4k5NFsQZfkV6RmX8G5CeqTWkkg3N1w==}
     engines: {node: '>=20.12'}
     peerDependencies:
       onnxruntime-node: '>=1.20.0'
@@ -1001,6 +1009,9 @@ packages:
 
   hookified@2.2.0:
     resolution: {integrity: sha512-p/LgFzRN5FeoD3DLS6bkUapeye6E4SI6yJs6KetENd18S+FBthqYq2amJUWpt5z0EQwwHemidjY5OqJGEKm5uA==}
+
+  humps@2.0.1:
+    resolution: {integrity: sha512-E0eIbrFWUhwfXJmsbdjRQFQPrl5pTEoKlz163j1mTqqUnU9PgR4AgB8AIITzuB3vLBdxZXyZ9TDIrwB2OASz4g==}
 
   ieee754@1.2.1:
     resolution: {integrity: sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==}
@@ -1810,6 +1821,10 @@ snapshots:
 
   '@protobufjs/utf8@1.1.2': {}
 
+  '@quranjs/api@4.2.0':
+    dependencies:
+      humps: 2.0.1
+
   '@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.3)(@types/three@0.187.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -1932,7 +1947,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.1': {}
 
-  '@tilawa/core@2.1.0(onnxruntime-node@1.31.1)(onnxruntime-web@1.31.1)':
+  '@tilawa/core@2.4.0(onnxruntime-node@1.31.1)(onnxruntime-web@1.31.1)':
     optionalDependencies:
       onnxruntime-node: 1.31.1
       onnxruntime-web: 1.31.1
@@ -2364,6 +2379,8 @@ snapshots:
   hookified@1.15.1: {}
 
   hookified@2.2.0: {}
+
+  humps@2.0.1: {}
 
   ieee754@1.2.1: {}
 
