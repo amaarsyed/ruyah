@@ -157,7 +157,7 @@ Ruyah strictly decouples on-device audio capture, ML recognition, canonical Qur'
 
 ![Ruyah recitation architecture showing local recognition, offline Quran resolution, optional word meanings and shared rendering outputs](docs/assets/architecture.png)
 
-[Open the editable diagram in tldraw](https://www.tldraw.com/f/M-ypEHAsn92okc3oeq-6R?page=L4haUSotYleqfH5MXjKza) · [Read the architecture guide](ARCHITECTURE.md)
+[Open the editable diagram in tldraw](https://www.tldraw.com/f/M-ypEHAsn92okc3oeq-6R?page=L4haUSotYleqfH5MXjKza)
 
 <details>
 <summary><strong>Runtime guarantees and repository map</strong></summary>
