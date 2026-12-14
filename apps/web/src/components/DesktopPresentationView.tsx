@@ -146,19 +146,6 @@ export function DesktopPresentationView({
     totalWords > 0 && activeWordIndex !== null
       ? Math.max(0.06, Math.min(1, activeWordIndex / totalWords))
       : 0.06;
-  const activeInsight =
-    activeWordIndex !== null && currentAyah.wordInsights
-      ? currentAyah.wordInsights[activeWordIndex - 1] ?? null
-      : null;
-  const activeTj =
-    showTajweed && activeWordIndex !== null
-      ? analyzeWordTajweed(currentAyah.words[activeWordIndex - 1] ?? "")
-      : null;
-  const glossParts: string[] = [];
-  if (activeTj) glossParts.push(`${activeTj.label} (${activeTj.shortHint})`);
-  if (activeInsight?.transliteration) glossParts.push(activeInsight.transliteration);
-  if (activeInsight?.translation) glossParts.push(activeInsight.translation);
-  const activeGloss = glossParts.length > 0 ? glossParts.join(" · ") : null;
 
   return (
     <div className={`desktop-stage ${reducedMotion ? "reduced-motion" : ""}`}>
@@ -220,9 +207,6 @@ export function DesktopPresentationView({
               showTajweed={showTajweed}
               showWordUnderline={showWordUnderline}
             />
-          )}
-          {showArabic && showTranslation && activeGloss && (
-            <p className="word-gloss-line">{activeGloss}</p>
           )}
           {showTranslation && (
             <p className={`translation-text translation-${mode}`}>{currentAyah.translationText}</p>

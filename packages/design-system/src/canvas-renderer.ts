@@ -416,22 +416,6 @@ function drawCalmWaitingState(
  * Defaults to `"frameless"` — 100% transparent floating typography with dual-pass
  * optical shadows and zero container box over real-world passthrough.
  */
-function getActiveWordGloss(state: PresentationState, showTajweed: boolean): string | null {
-  const ayah = state.currentAyah;
-  const idx = state.activeWordIndex;
-  if (!ayah || idx === null) return null;
-  const parts: string[] = [];
-  if (showTajweed) {
-    const word = ayah.words[idx - 1];
-    const tj = word ? analyzeWordTajweed(word) : null;
-    if (tj) parts.push(`${tj.label} (${tj.shortHint})`);
-  }
-  const insight = ayah.wordInsights?.[idx - 1];
-  if (insight?.transliteration) parts.push(insight.transliteration);
-  if (insight?.translation) parts.push(insight.translation);
-  return parts.length > 0 ? parts.join("  ·  ") : null;
-}
-
 function drawTajweedLegend(
   ctx: CanvasRenderingContext2D,
   width: number,
@@ -609,15 +593,10 @@ export function renderPresentationToCanvas(
     }
 
     if (showTranslation) {
-      const gloss = getActiveWordGloss(state, showTajweed);
       ctx.save();
       ctx.direction = "ltr";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      if (gloss && showArabic) {
-        ctx.font = `500 24px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
-        drawOpticalText(ctx, gloss, centerX, Math.max(nextY - 12, 445), "rgba(255, 255, 255, 0.72)", isFrameless);
-      }
       ctx.font = `400 ${RUYAH_TYPOGRAPHY.translationAmbientPx}px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
       const transLines = wrapLatinText(
         current.translationText,
@@ -625,7 +604,7 @@ export function renderPresentationToCanvas(
         (t) => ctx.measureText(t).width,
         showArabic ? 2 : 4,
       );
-      const transStartY = showArabic ? Math.max(nextY + (gloss ? 22 : 0), 500) : 310;
+      const transStartY = showArabic ? Math.max(nextY, 490) : 310;
       transLines.forEach((line, i) => {
         drawOpticalText(ctx, line, centerX, transStartY + i * 48, secondaryTextColor, isFrameless);
       });
@@ -698,15 +677,10 @@ export function renderPresentationToCanvas(
     }
 
     if (showTranslation) {
-      const gloss = getActiveWordGloss(state, showTajweed);
       ctx.save();
       ctx.direction = "ltr";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      if (gloss && showArabic) {
-        ctx.font = `500 24px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
-        drawOpticalText(ctx, gloss, centerX, 656, "rgba(255, 255, 255, 0.72)", isFrameless);
-      }
       ctx.font = `400 36px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
       const lines = wrapLatinText(
         current.translationText,
@@ -715,7 +689,7 @@ export function renderPresentationToCanvas(
         2,
       );
       lines.forEach((line, i) => {
-        drawOpticalText(ctx, line, centerX, 720 + i * 48, secondaryTextColor, isFrameless);
+        drawOpticalText(ctx, line, centerX, 695 + i * 48, secondaryTextColor, isFrameless);
       });
       ctx.restore();
     }
