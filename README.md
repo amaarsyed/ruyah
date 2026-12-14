@@ -138,27 +138,14 @@ Open the **Settings gear icon** (top-right on Home) to customize and auto-save y
 
 Ruyah strictly decouples on-device audio capture, ML recognition, canonical Qur'an resolution, temporal state reconciliation, and spatial rendering — so the exact same intelligence core powers Meta Quest WebXR, Apple Vision Pro, Desktop, and future lightweight AR glasses.
 
-```mermaid
-flowchart LR
-    Mic["Microphone\n(Static AudioWorklet · Lossless PCM)"] --> Worker["Inference Worker\n(Tilawa v3 · @tilawa/core@2.4.0\n24MB Lite / 65MB Full · WASM)"]
-    Demo["Deterministic Replay /\nLAN Companion WS"] --> Orch
-    Worker --> Orch["Recitation Runtime Orchestrator\n10-State FSM + Temporal Reconciler\n(Holds Verified Ayah on Uncertainty)"]
-    Orch --> Quran["Canonical Qur'an Resolver\n(6,236 Offline Uthmani Ayahs)"]
-    Quran --> QF["Quran Foundation API Proxy\n(/api/quran/ayah · @quranjs/api/server\nLive Word-by-Word Gloss · Offline Safe)"]
-    QF --> State["Shared PresentationState"]
-    State --> XR["WebXR 3D Renderer\n(Quest Passthrough · Vision Pro VR)"]
-    State --> Desk["Desktop & Vision Pro\nFloating Window View"]
-    State --> A11y["ARIA Live Region &\nShift+D ML Inspector"]
-```
+![Ruyah recitation architecture showing local recognition, offline Quran resolution, optional word meanings and shared rendering outputs](docs/assets/architecture.png)
+
+[Open the editable diagram in tldraw](https://www.tldraw.com/f/M-ypEHAsn92okc3oeq-6R?page=L4haUSotYleqfH5MXjKza) · [Read the architecture guide](ARCHITECTURE.md)
 
 <details>
-<summary><strong>View Static Architecture Diagram, Runtime Guarantees &amp; Repository Map</strong></summary>
+<summary><strong>Runtime guarantees and repository map</strong></summary>
 
 <br />
-
-![Ruyah system architecture](docs/assets/architecture.png)
-
-[Open editable diagram in tldraw](https://www.tldraw.com/f/M-ypEHAsn92okc3oeq-6R) · [Read full Architecture doc](ARCHITECTURE.md)
 
 ### Core Engineering Guarantees
 - **Never displays raw ASR Arabic:** Recognition only identifies `(surahId, ayahId, wordIndex)`. Displayed Qur'an text always comes immutably from the verified canonical dataset.
