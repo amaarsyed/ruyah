@@ -21,6 +21,7 @@ import { RecitationRuntimeOrchestrator } from "@ruyah/runtime";
 import { TelemetryCollector, type TelemetrySnapshot } from "@ruyah/telemetry";
 import { create } from "zustand";
 import { DEMO_TRACES } from "../demo-traces";
+import { fetchWordInsights, getCachedWordInsights } from "../services/quran-foundation";
 
 export type InferenceSource = "browser-worker" | "companion-ws" | "demo-playback";
 export type TilawaTier = "lite" | "full";
@@ -414,8 +415,36 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
     });
 
     unsubState = orchestrator.subscribeState((next) => {
+      let presentation = next;
+      if (next.currentAyah) {
+        const cachedWords = getCachedWordInsights(
+          next.currentAyah.surahId,
+          next.currentAyah.ayahId,
+        );
+        if (cachedWords) {
+          presentation = {
+            ...next,
+            currentAyah: { ...next.currentAyah, wordInsights: cachedWords },
+          };
+        } else if (cachedWords === undefined) {
+          const { surahId, ayahId } = next.currentAyah;
+          void fetchWordInsights(surahId, ayahId).then((words) => {
+            if (!words) return;
+            set((s) => {
+              const cur = s.presentation.currentAyah;
+              if (!cur || cur.surahId !== surahId || cur.ayahId !== ayahId) return s;
+              return {
+                presentation: {
+                  ...s.presentation,
+                  currentAyah: { ...cur, wordInsights: words },
+                },
+              };
+            });
+          });
+        }
+      }
       set({
-        presentation: next,
+        presentation,
         rejectedEventsCount: orchestrator?.reconciler.rejectedCount ?? 0,
       });
     });

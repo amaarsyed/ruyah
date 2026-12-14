@@ -10,14 +10,15 @@ import {
 
 const require = createRequire(import.meta.url);
 
-describe("Tilawa v2 (@tilawa/core@2.1.0) upstream contract verification", () => {
-  it("exports versioned v1 event schema and v2 model registry with lite and full tiers", () => {
+describe("Tilawa v3 (@tilawa/core@2.4.0) upstream contract verification", () => {
+  it("exports versioned v1 event schema and v3 model registry with lite and full tiers", () => {
     expect(EVENT_SCHEMA_VERSION).toBe(1);
     expect(typeof SDK_VERSION).toBe("string");
     expect(MODEL_REGISTRY.tiers.length).toBeGreaterThanOrEqual(2);
     const tierNames = MODEL_REGISTRY.tiers.map((t) => t.tier);
     expect(tierNames).toContain("lite");
     expect(tierNames).toContain("full");
+    expect(MODEL_REGISTRY.tiers.some((t) => t.id.includes("v3"))).toBe(true);
   });
 
   it("ships ref-v3.json with 114 surahs and 6,236 canonical Uthmani ayahs", () => {

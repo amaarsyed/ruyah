@@ -393,6 +393,18 @@ function drawCalmWaitingState(
  * Defaults to `"frameless"` — 100% transparent floating typography with dual-pass
  * optical shadows and zero container box over real-world passthrough.
  */
+function getActiveWordGloss(state: PresentationState): string | null {
+  const ayah = state.currentAyah;
+  const idx = state.activeWordIndex;
+  if (!ayah?.wordInsights || idx === null) return null;
+  const insight = ayah.wordInsights[idx - 1];
+  if (!insight) return null;
+  const parts: string[] = [];
+  if (insight.transliteration) parts.push(insight.transliteration);
+  if (insight.translation) parts.push(insight.translation);
+  return parts.length > 0 ? parts.join("  ·  ") : null;
+}
+
 export function renderPresentationToCanvas(
   canvas: HTMLCanvasElement,
   state: PresentationState,
@@ -535,10 +547,15 @@ export function renderPresentationToCanvas(
     }
 
     if (showTranslation) {
+      const gloss = getActiveWordGloss(state);
       ctx.save();
       ctx.direction = "ltr";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
+      if (gloss && showArabic) {
+        ctx.font = `500 24px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
+        drawOpticalText(ctx, gloss, centerX, Math.max(nextY - 12, 445), "rgba(255, 255, 255, 0.72)", isFrameless);
+      }
       ctx.font = `400 ${RUYAH_TYPOGRAPHY.translationAmbientPx}px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
       const transLines = wrapLatinText(
         current.translationText,
@@ -546,7 +563,7 @@ export function renderPresentationToCanvas(
         (t) => ctx.measureText(t).width,
         showArabic ? 2 : 4,
       );
-      const transStartY = showArabic ? Math.max(nextY, 495) : 310;
+      const transStartY = showArabic ? Math.max(nextY + (gloss ? 22 : 0), 500) : 310;
       transLines.forEach((line, i) => {
         drawOpticalText(ctx, line, centerX, transStartY + i * 48, secondaryTextColor, isFrameless);
       });
@@ -613,10 +630,15 @@ export function renderPresentationToCanvas(
     }
 
     if (showTranslation) {
+      const gloss = getActiveWordGloss(state);
       ctx.save();
       ctx.direction = "ltr";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
+      if (gloss && showArabic) {
+        ctx.font = `500 24px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
+        drawOpticalText(ctx, gloss, centerX, 656, "rgba(255, 255, 255, 0.72)", isFrameless);
+      }
       ctx.font = `400 36px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
       const lines = wrapLatinText(
         current.translationText,

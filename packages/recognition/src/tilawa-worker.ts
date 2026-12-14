@@ -218,7 +218,8 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
 
         const createOptions = {
           tier: msg.tier,
-          models: "v2" as const,
+          models: "v3" as const,
+          telemetry: false as const,
           providers: msg.providers,
           wasmPaths: resolvedWasmPaths,
           ...(safeStorage ? { storage: safeStorage } : {}),

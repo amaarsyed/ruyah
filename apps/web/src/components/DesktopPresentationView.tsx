@@ -124,6 +124,14 @@ export function DesktopPresentationView({
     totalWords > 0 && activeWordIndex !== null
       ? Math.max(0.06, Math.min(1, activeWordIndex / totalWords))
       : 0.06;
+  const activeInsight =
+    activeWordIndex !== null && currentAyah.wordInsights
+      ? currentAyah.wordInsights[activeWordIndex - 1] ?? null
+      : null;
+  const activeGloss =
+    activeInsight && (activeInsight.transliteration || activeInsight.translation)
+      ? [activeInsight.transliteration, activeInsight.translation].filter(Boolean).join(" · ")
+      : null;
 
   return (
     <div className={`desktop-stage ${reducedMotion ? "reduced-motion" : ""}`}>
@@ -183,6 +191,9 @@ export function DesktopPresentationView({
               activeWordIndex={activeWordIndex}
               size={mode === "translation" ? "secondary" : "primary"}
             />
+          )}
+          {showArabic && showTranslation && activeGloss && (
+            <p className="word-gloss-line">{activeGloss}</p>
           )}
           {showTranslation && (
             <p className={`translation-text translation-${mode}`}>{currentAyah.translationText}</p>

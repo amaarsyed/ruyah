@@ -353,7 +353,7 @@ export function OnboardingFlow({
                 <div className="segmented-row">
                   {(
                     [
-                      ["browser-worker", "ON-DEVICE MIC (TILAWA V2)"],
+                      ["browser-worker", "ON-DEVICE MIC (TILAWA V3)"],
                       ["companion-ws", "LAPTOP COMPANION WS"],
                       ["demo-playback", "DEMO REPLAY (NO MIC)"],
                     ] as const
@@ -373,8 +373,8 @@ export function OnboardingFlow({
                   <div className="segmented-row" style={{ marginTop: 8 }}>
                     {(
                       [
-                        ["lite", "TILAWA LITE · 25MB (RECOMMENDED FOR QUEST)"],
-                        ["full", "TILAWA FULL · 68MB (VISION PRO / DESKTOP)"],
+                        ["lite", "TILAWA V3 LITE · 24MB (RECOMMENDED FOR QUEST)"],
+                        ["full", "TILAWA V3 FULL · 65MB (VISION PRO / DESKTOP)"],
                       ] as const
                     ).map(([id, label]) => (
                       <button

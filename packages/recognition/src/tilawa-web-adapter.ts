@@ -245,7 +245,8 @@ export class TilawaWebWorkerAdapter implements RecognitionAdapter {
 
     this.fallbackEngine = await createTilawa({
       tier: this.options.tier ?? "lite",
-      models: "v2",
+      models: "v3",
+      telemetry: false,
       providers: this.options.providers ?? ["wasm"],
       wasmPaths: resolvedWasmPaths,
       ...(typeof caches !== "undefined" ? { storage: cacheStorage() } : {}),
