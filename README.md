@@ -16,17 +16,30 @@
 <br />
 
 [![Live App](https://img.shields.io/badge/LAUNCH%20LIVE%20APP-ruyah--sigma.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://ruyah-sigma.vercel.app)
+[![Watch Demo](https://img.shields.io/badge/WATCH%20DEMO-YouTube-111111?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/SyGfb35Bb_U?si=9CDSu0VUfgT1bNKW)
 [![Tilawa v3](https://img.shields.io/badge/Tilawa%20v3-On--Device%20WASM-111111?style=for-the-badge)](https://tilawa.dev)
 [![Quran Foundation API](https://img.shields.io/badge/Quran%20Foundation%20API-%40quranjs%2Fapi-111111?style=for-the-badge)](https://quran.foundation)
 
 <br />
 
-[**Try Live Demo**](https://ruyah-sigma.vercel.app) · [**Why Ruyah**](#why-ruyah) · [**Live Previews**](#inside-ruyah) · [**Viewing Modes**](#three-spatial-viewing-modes) · [**Headset Guide**](#try-it-in-30-seconds) · [**Architecture**](#architecture) · [**Quick Start**](#local-development)
+[**Watch Demo**](#demo-video) · [**Try Live App**](https://ruyah-sigma.vercel.app) · [**Why Ruyah**](#why-ruyah) · [**Live Previews**](#inside-ruyah) · [**Viewing Modes**](#three-spatial-viewing-modes) · [**Headset Guide**](#try-it-in-30-seconds) · [**Architecture**](#architecture) · [**Quick Start**](#local-development)
 
 <br />
 
 > **Ramadan Global Buildathon Submission Note:**  
 > *Had a final exam tomorrow and still shipped this submission — and only had a Meta Quest on hand for hardware prototyping (with visionOS Safari optimizations ready for Apple Vision Pro, and lightweight AR glasses as our long-term vision).* 😅
+
+</div>
+
+---
+
+## Demo Video
+
+<div align="center">
+
+[![Watch the Ruyah Demo on YouTube](https://img.youtube.com/vi/SyGfb35Bb_U/maxresdefault.jpg)](https://youtu.be/SyGfb35Bb_U?si=9CDSu0VUfgT1bNKW)
+
+<sub><strong>Click to watch the Ruyah demo on YouTube</strong> — produced with Swift, Core Graphics, and FFmpeg.</sub>
 
 </div>
 
