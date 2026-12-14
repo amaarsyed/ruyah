@@ -18,6 +18,8 @@ export interface BrowserMicOptions {
   readonly frameSamples?: number;
   readonly queueCapacity?: number;
   readonly deviceId?: string;
+  /** Optional same-origin static AudioWorklet script URL (preferred on Safari/visionOS under COEP). */
+  readonly workletModuleUrl?: string;
   readonly onFrame?: (frame: AudioChunkFrame, queueStats: ReturnType<BoundedAudioFrameQueue["getStats"]>) => void;
   readonly onStateChange?: (state: MicState, reason?: string) => void;
 }
@@ -128,14 +130,45 @@ export class BrowserMicController {
         await this.context.resume();
       }
 
-      const workletSource = buildAudioWorkletProcessorSource(
-        TARGET_SAMPLE_RATE,
-        this.options.frameSamples ?? DEFAULT_NATIVE_CAPTURE_SAMPLES,
-      );
-      this.workletBlobUrl = URL.createObjectURL(
-        new Blob([workletSource], { type: "application/javascript" }),
-      );
-      await this.context.audioWorklet.addModule(this.workletBlobUrl);
+      // On Safari / visionOS, transitioning between Spatial Window and Immersive Space
+      // can temporarily suspend or interrupt the AudioContext — recover automatically when active.
+      this.context.onstatechange = () => {
+        const ctx = this.context;
+        if (!ctx) return;
+        const ctxState = ctx.state as string;
+        if (this.state === "active" && ctxState === "suspended") {
+          void ctx.resume().catch(() => {});
+        } else if (this.state === "active" && ctxState === "interrupted") {
+          this.setState("interrupted", "Audio session interrupted by system");
+        }
+      };
+
+      const frameSamples = this.options.frameSamples ?? DEFAULT_NATIVE_CAPTURE_SAMPLES;
+      const staticWorkletUrl =
+        this.options.workletModuleUrl ??
+        (frameSamples === DEFAULT_NATIVE_CAPTURE_SAMPLES &&
+        typeof location !== "undefined" &&
+        (location.protocol === "https:" || location.protocol === "http:")
+          ? "/audio/ruyah-capture-worklet.js"
+          : null);
+
+      let loadedStatic = false;
+      if (staticWorkletUrl) {
+        try {
+          await this.context.audioWorklet.addModule(staticWorkletUrl);
+          loadedStatic = true;
+        } catch {
+          // Fallback to Blob URL below if static asset is unavailable in this host
+        }
+      }
+
+      if (!loadedStatic) {
+        const workletSource = buildAudioWorkletProcessorSource(TARGET_SAMPLE_RATE, frameSamples);
+        this.workletBlobUrl = URL.createObjectURL(
+          new Blob([workletSource], { type: "application/javascript" }),
+        );
+        await this.context.audioWorklet.addModule(this.workletBlobUrl);
+      }
 
       this.sourceNode = this.context.createMediaStreamSource(this.stream);
       this.workletNode = new AudioWorkletNode(this.context, "ruyah-capture-processor", {
@@ -207,6 +240,7 @@ export class BrowserMicController {
       this.stream = null;
     }
     if (this.context) {
+      this.context.onstatechange = null;
       await this.context.close().catch(() => {});
       this.context = null;
     }

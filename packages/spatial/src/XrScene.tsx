@@ -1,3 +1,4 @@
+import { computeSpatialPanelSize, getCanvasDimensionsForMode } from "@ruyah/design-system";
 import type { PresentationState, SpatialComfortSettings } from "@ruyah/protocol";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { XR, useXR, type XRStore } from "@react-three/xr";
@@ -5,6 +6,7 @@ import { useEffect } from "react";
 import { QuranSpatialPanel } from "./QuranSpatialPanel.js";
 import { SanctuaryEnvironment } from "./SanctuaryEnvironment.js";
 import { SpatialAnchoringRig } from "./SpatialAnchoringRig.js";
+import { SpatialControlBar, type SpatialSessionActions } from "./SpatialControlBar.js";
 import {
   SpatialLaunchSplash,
   type SpatialSplashFrameRenderer,
@@ -23,6 +25,8 @@ export interface XrSceneProps {
   readonly comfort: SpatialComfortSettings;
   readonly recenterNonce: number;
   readonly enableSanctuary: boolean;
+  readonly resolutionScale?: number;
+  readonly sessionActions?: SpatialSessionActions;
   readonly launchSplash?: XrLaunchSplashConfig;
   readonly onFrameSample?: (deltaMs: number) => void;
 }
@@ -77,12 +81,17 @@ function InnerXrScene({
   comfort,
   recenterNonce,
   enableSanctuary,
+  resolutionScale = 1,
+  sessionActions,
   launchSplash,
   onFrameSample,
 }: Omit<XrSceneProps, "xrStore">) {
   const mode = useXR((s) => s.mode);
   const isPassthroughAr = mode === "immersive-ar";
+  const inImmersiveXr = mode !== null;
   const splashActive = Boolean(launchSplash?.active);
+  const dims = getCanvasDimensionsForMode(presentation.mode);
+  const panelSize = computeSpatialPanelSize(comfort, dims.aspectRatio);
 
   return (
     <>
@@ -99,7 +108,21 @@ function InnerXrScene({
             onDone={launchSplash.onDone}
           />
         ) : (
-          <QuranSpatialPanel presentation={presentation} comfort={comfort} />
+          <>
+            <QuranSpatialPanel
+              presentation={presentation}
+              comfort={comfort}
+              resolutionScale={resolutionScale}
+            />
+            {inImmersiveXr && sessionActions && (
+              <SpatialControlBar
+                panelHeightM={panelSize.heightM}
+                mode={presentation.mode}
+                paused={presentation.runtimeState === "PAUSED"}
+                actions={sessionActions}
+              />
+            )}
+          </>
         )}
       </SpatialAnchoringRig>
     </>
@@ -124,6 +147,8 @@ export function XrScene(props: XrSceneProps) {
           comfort={props.comfort}
           recenterNonce={props.recenterNonce}
           enableSanctuary={props.enableSanctuary}
+          resolutionScale={props.resolutionScale}
+          sessionActions={props.sessionActions}
           launchSplash={props.launchSplash}
           onFrameSample={props.onFrameSample}
         />

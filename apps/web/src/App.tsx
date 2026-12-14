@@ -5,6 +5,7 @@ import { AccessibilityLiveRegion } from "./components/AccessibilityLiveRegion";
 import { DesktopPresentationView } from "./components/DesktopPresentationView";
 import { DeveloperInspector } from "./components/DeveloperInspector";
 import { OnboardingFlow } from "./components/OnboardingFlow";
+import { useXrCapabilities } from "./hooks/useXrCapabilities";
 import { createRenderer, type RuyahRenderer } from "./launch/canvas";
 import { LaunchSplash } from "./launch/LaunchSplash";
 import { GRID_H, GRID_W, INTRO_END } from "./launch/ruyah";
@@ -38,6 +39,7 @@ export function App() {
     recordXrFrameSample,
   } = useRuyahStore();
 
+  const xrCaps = useXrCapabilities();
   const [splashDone, setSplashDone] = useState(false);
   const [xrSplashDone, setXrSplashDone] = useState(true);
   const xrRendererCache = useRef<WeakMap<HTMLCanvasElement, RuyahRenderer>>(new WeakMap());
@@ -98,6 +100,32 @@ export function App() {
     [xrSplashDone, xrSessionReady, renderSpatialSplashFrame],
   );
 
+  const spatialSessionActions = useMemo(
+    () => ({
+      onRecenter: () => triggerRecenter(),
+      onCycleMode: () => {
+        const cur = useRuyahStore.getState().presentation.mode;
+        const next = MODE_ORDER[(MODE_ORDER.indexOf(cur) + 1) % MODE_ORDER.length]!;
+        setMode(next);
+      },
+      onTogglePause: () => {
+        if (useRuyahStore.getState().presentation.runtimeState === "PAUSED") {
+          resumeSession();
+        } else {
+          pauseSession();
+        }
+      },
+      onExit: () => {
+        const activeSession = xrStore.getState().session;
+        if (activeSession) {
+          void activeSession.end().catch(() => {});
+        }
+        void exitSession();
+      },
+    }),
+    [triggerRecenter, setMode, pauseSession, resumeSession, exitSession],
+  );
+
   const handleEnterXr = async (kind: "ar" | "vr") => {
     setXrSplashDone(false);
     // Start session initialization immediately (mounts <XrScene> and prepares mic in user gesture)
@@ -135,7 +163,11 @@ export function App() {
       )}
 
       {splashDone && surface === "onboarding" && (
-        <OnboardingFlow onEnterXr={handleEnterXr} onEnterDesktop={() => startSession("desktop")} />
+        <OnboardingFlow
+          platform={xrCaps.platform}
+          onEnterXr={handleEnterXr}
+          onEnterDesktop={() => startSession("desktop")}
+        />
       )}
 
       {surface === "spatial-xr" && (
@@ -145,6 +177,8 @@ export function App() {
           comfort={comfort}
           recenterNonce={recenterNonce}
           enableSanctuary={enableSanctuary}
+          resolutionScale={xrCaps.canvasResolutionScale}
+          sessionActions={spatialSessionActions}
           launchSplash={xrLaunchSplash}
           onFrameSample={recordXrFrameSample}
         />

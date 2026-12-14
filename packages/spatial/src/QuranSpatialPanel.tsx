@@ -12,9 +12,15 @@ import * as THREE from "three";
 export interface QuranSpatialPanelProps {
   readonly presentation: PresentationState;
   readonly comfort: SpatialComfortSettings;
+  /** Optional canvas texture DPI multiplier (e.g. 1.35 on Apple Vision Pro micro-OLED) */
+  readonly resolutionScale?: number;
 }
 
-export function QuranSpatialPanel({ presentation, comfort }: QuranSpatialPanelProps) {
+export function QuranSpatialPanel({
+  presentation,
+  comfort,
+  resolutionScale = 1,
+}: QuranSpatialPanelProps) {
   const { gl } = useThree();
   const [fontReady, setFontReady] = useState(false);
   const meshRef = useRef<THREE.Mesh>(null);
@@ -41,21 +47,24 @@ export function QuranSpatialPanel({ presentation, comfort }: QuranSpatialPanelPr
     };
   }, []);
 
+  const scale = Math.max(1, Math.min(1.5, resolutionScale));
   const dims = getCanvasDimensionsForMode(presentation.mode);
   const panelSize = computeSpatialPanelSize(comfort, dims.aspectRatio);
+  const pixelWidth = Math.round(dims.width * scale);
+  const pixelHeight = Math.round(dims.height * scale);
 
   const canvasAndTexture = useMemo(() => {
     const canvas = document.createElement("canvas");
-    canvas.width = dims.width;
-    canvas.height = dims.height;
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.generateMipmaps = false;
     texture.minFilter = THREE.LinearFilter;
     texture.magFilter = THREE.LinearFilter;
-    texture.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
+    texture.anisotropy = Math.min(16, gl.capabilities.getMaxAnisotropy());
     return { canvas, texture };
-  }, [dims.width, dims.height, gl]);
+  }, [pixelWidth, pixelHeight, gl]);
 
   useEffect(() => {
     return () => {
@@ -64,7 +73,12 @@ export function QuranSpatialPanel({ presentation, comfort }: QuranSpatialPanelPr
   }, [canvasAndTexture]);
 
   useEffect(() => {
-    renderPresentationToCanvas(canvasAndTexture.canvas, presentation, comfort.surfaceStyle);
+    renderPresentationToCanvas(
+      canvasAndTexture.canvas,
+      presentation,
+      comfort.surfaceStyle,
+      scale,
+    );
     canvasAndTexture.texture.needsUpdate = true;
 
     const ayahKey = presentation.currentAyah
@@ -82,7 +96,7 @@ export function QuranSpatialPanel({ presentation, comfort }: QuranSpatialPanelPr
     } else if (surahId === null) {
       lastSurahIdRef.current = null;
     }
-  }, [canvasAndTexture, presentation, comfort.surfaceStyle, fontReady]);
+  }, [canvasAndTexture, presentation, comfort.surfaceStyle, scale, fontReady]);
 
   useFrame(() => {
     const mat = materialRef.current;

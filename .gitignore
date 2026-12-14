@@ -15,9 +15,11 @@ test-results/
 .cache/
 *.onnx
 !tests/fixtures/**/*.onnx
-# Synced at dev/build time from assets/quran/ and installed onnxruntime-web
+# Synced at dev/build time from assets/ and installed packages (zero generated JS tracked in Git)
 apps/web/public/quran/
 apps/web/public/ort/
+apps/web/public/audio/
+apps/web/public/fonts/
 # Local-only private agent & orchestration notes (never pushed publicly)
 AGENTS.md
 STATUS.md

@@ -1,12 +1,14 @@
 import type { DisplayPreference, PresentationMode, TranslationId } from "@ruyah/protocol";
 import { useEffect, useState } from "react";
 import { DEMO_TRACES } from "../demo-traces";
+import type { SpatialPlatform } from "../hooks/useXrCapabilities";
 import { useRuyahStore, type InferenceSource, type TilawaTier } from "../store/useRuyahStore";
 import { HomeSpatialPreview } from "./HomeSpatialPreview";
 import { InstallAppButton } from "./InstallAppButton";
 import { LivingPixelMark } from "./LivingPixelMark";
 
 export interface OnboardingFlowProps {
+  readonly platform?: SpatialPlatform;
   readonly onEnterXr: (kind: "ar" | "vr") => Promise<void>;
   readonly onEnterDesktop: () => Promise<void>;
 }
@@ -61,7 +63,11 @@ function VrHeadsetIcon() {
   );
 }
 
-export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProps) {
+export function OnboardingFlow({
+  platform = "desktop",
+  onEnterXr,
+  onEnterDesktop,
+}: OnboardingFlowProps) {
   const {
     inferenceSource,
     tilawaTier,
@@ -212,31 +218,55 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
         )}
 
         <div className="launch-actions">
-          <button
-            type="button"
-            className="primary-cta"
-            disabled={busy || !quranReady}
-            onClick={() => void launch(() => onEnterXr("ar"))}
-          >
-            <span className="cta-pip" aria-hidden="true" />
-            <span>ENTER PASSTHROUGH (AR)</span>
-          </button>
-          <button
-            type="button"
-            className="secondary-cta"
-            disabled={busy || !quranReady}
-            onClick={() => void launch(() => onEnterXr("vr"))}
-          >
-            IMMERSIVE VR
-          </button>
-          <button
-            type="button"
-            className="secondary-cta"
-            disabled={busy || !quranReady}
-            onClick={() => void launch(onEnterDesktop)}
-          >
-            DESKTOP
-          </button>
+          {platform === "apple-vision-pro" ? (
+            <>
+              <button
+                type="button"
+                className="primary-cta"
+                disabled={busy || !quranReady}
+                onClick={() => void launch(onEnterDesktop)}
+              >
+                <span className="cta-pip" aria-hidden="true" />
+                <span>FLOATING WINDOW (PASSTHROUGH)</span>
+              </button>
+              <button
+                type="button"
+                className="secondary-cta"
+                disabled={busy || !quranReady}
+                onClick={() => void launch(() => onEnterXr("vr"))}
+              >
+                IMMERSIVE SPACE (VR)
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="primary-cta"
+                disabled={busy || !quranReady}
+                onClick={() => void launch(() => onEnterXr("ar"))}
+              >
+                <span className="cta-pip" aria-hidden="true" />
+                <span>ENTER PASSTHROUGH (AR)</span>
+              </button>
+              <button
+                type="button"
+                className="secondary-cta"
+                disabled={busy || !quranReady}
+                onClick={() => void launch(() => onEnterXr("vr"))}
+              >
+                IMMERSIVE VR
+              </button>
+              <button
+                type="button"
+                className="secondary-cta"
+                disabled={busy || !quranReady}
+                onClick={() => void launch(onEnterDesktop)}
+              >
+                DESKTOP
+              </button>
+            </>
+          )}
           <button
             type="button"
             className="secondary-cta demo-vr-cta"
@@ -344,7 +374,7 @@ export function OnboardingFlow({ onEnterXr, onEnterDesktop }: OnboardingFlowProp
                     {(
                       [
                         ["lite", "TILAWA LITE · 25MB (RECOMMENDED FOR QUEST)"],
-                        ["full", "TILAWA FULL · 68MB (HIGHER ACCURACY)"],
+                        ["full", "TILAWA FULL · 68MB (VISION PRO / DESKTOP)"],
                       ] as const
                     ).map(([id, label]) => (
                       <button

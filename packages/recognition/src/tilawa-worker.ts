@@ -216,14 +216,20 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
               : ""
         ) as unknown as string;
 
-        tilawa = await createTilawa({
+        const createOptions = {
           tier: msg.tier,
-          models: "v2",
+          models: "v2" as const,
           providers: msg.providers,
           wasmPaths: resolvedWasmPaths,
           ...(safeStorage ? { storage: safeStorage } : {}),
           ...(msg.assetBase ? { assetBase: msg.assetBase } : {}),
-          onProgress: (p) => {
+          onProgress: (p: {
+            stage: RecognitionLoadProgress["stage"];
+            fraction: number;
+            loaded: number;
+            total: number;
+            fromCache: boolean;
+          }) => {
             if (p.fromCache) sawFromCache = true;
             post({
               type: "progress",
@@ -236,7 +242,23 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
               },
             });
           },
-        });
+        };
+
+        try {
+          tilawa = await createTilawa(createOptions);
+        } catch (firstErr) {
+          // Safari / visionOS WebKit can reject multi-threaded WASM worker pools under strict
+          // cross-origin isolation; gracefully retry single-threaded WASM before failing.
+          try {
+            tilawa = await createTilawa({
+              ...createOptions,
+              providers: ["wasm"],
+              threads: 1,
+            });
+          } catch {
+            throw firstErr;
+          }
+        }
         const initDurationMs = performance.now() - initStart;
         const normalized = normalizeTilawaEvent(tilawa.capabilities, {
           nextSequence: nextSeq,
