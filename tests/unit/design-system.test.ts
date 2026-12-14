@@ -2,6 +2,7 @@ import path from "node:path";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import {
+  analyzeWordTajweed,
   angularDegToMeters,
   measureRtlWordSpan,
   renderPresentationToCanvas,
@@ -212,5 +213,19 @@ describe("Spatial Design System, RTL Arabic Wrapping & Anchoring Math", () => {
           "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
       }),
     ).toBe("desktop");
+  });
+
+  it("classifies canonical Uthmani Tajweed rules (Madd, Ghunnah, Qalqalah, Iqlab/Idgham) deterministically", () => {
+    expect(DEFAULT_COMFORT_SETTINGS.showTajweed).toBe(false);
+    // 1:2 ٱلْعَـٰلَمِينَ carries dagger alif (Madd)
+    expect(analyzeWordTajweed("ٱلْعَـٰلَمِينَ")?.rule).toBe("madd");
+    // 1:7 وَلَا ٱلضَّآلِّينَ carries Maddah above (Madd)
+    expect(analyzeWordTajweed("ٱلضَّآلِّينَ")?.rule).toBe("madd");
+    // 114:1 ٱلنَّاسِ carries Noon Mushaddadah (Ghunnah)
+    expect(analyzeWordTajweed("ٱلنَّاسِ")?.rule).toBe("ghunnah");
+    // 112:3 يَلِدْ carries Dal with Sukun (Qalqalah)
+    expect(analyzeWordTajweed("يَلِدْ")?.rule).toBe("qalqalah");
+    // Plain word without rule returns null
+    expect(analyzeWordTajweed("رَبِّ")).toBeNull();
   });
 });

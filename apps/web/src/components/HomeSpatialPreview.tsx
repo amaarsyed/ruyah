@@ -1,3 +1,4 @@
+import { analyzeWordTajweed, TAJWEED_LEGEND } from "@ruyah/design-system";
 import type {
   CanonicalAyahView,
   DisplayPreference,
@@ -11,6 +12,7 @@ export interface HomeSpatialPreviewProps {
   readonly previousAyah: CanonicalAyahView | null;
   readonly currentAyah: CanonicalAyahView | null;
   readonly nextAyah: CanonicalAyahView | null;
+  readonly showTajweed?: boolean;
   readonly reducedMotion: boolean;
 }
 
@@ -18,11 +20,13 @@ function PreviewArabicWords({
   ayah,
   activeWordIndex,
   size,
+  showTajweed = false,
   muted = false,
 }: {
   readonly ayah: CanonicalAyahView;
   readonly activeWordIndex: number | null;
   readonly size: "primary" | "secondary" | "surrounding";
+  readonly showTajweed?: boolean;
   readonly muted?: boolean;
 }) {
   return (
@@ -34,9 +38,16 @@ function PreviewArabicWords({
       {ayah.words.map((word, idx) => {
         const wordPos = idx + 1;
         const isActive = !muted && activeWordIndex === wordPos;
+        const tj = !muted && showTajweed ? analyzeWordTajweed(word) : null;
         return (
           <span key={wordPos}>
-            <span className={isActive ? "arabic-word-active" : "arabic-word"}>{word}</span>
+            <span
+              className={isActive ? "arabic-word-active" : "arabic-word"}
+              style={tj ? { color: tj.color } : undefined}
+              title={tj ? `${tj.label} (${tj.shortHint})` : undefined}
+            >
+              {word}
+            </span>
             {idx < ayah.words.length - 1 ? " " : ""}
           </span>
         );
@@ -56,6 +67,7 @@ export function HomeSpatialPreview({
   previousAyah,
   currentAyah,
   nextAyah,
+  showTajweed = false,
   reducedMotion,
 }: HomeSpatialPreviewProps) {
   const wordCount = currentAyah?.words.length ?? 4;
@@ -78,7 +90,9 @@ export function HomeSpatialPreview({
   return (
     <div className="home-preview-frame" aria-label="Live spatial subtitle preview">
       <div className="home-preview-bar">
-        <span className="mono-tag">00 / LIVE SPATIAL PREVIEW</span>
+        <span className="mono-tag">
+          {showTajweed ? "00 / LIVE SPATIAL PREVIEW · TAJWEED" : "00 / LIVE SPATIAL PREVIEW"}
+        </span>
         <span className="mono-tag mono-tag-muted">
           {currentAyah
             ? `${currentAyah.surahNameTransliteration.toUpperCase()} · ${currentAyah.surahId}:${currentAyah.ayahId}`
@@ -105,6 +119,7 @@ export function HomeSpatialPreview({
                 ayah={currentAyah}
                 activeWordIndex={activeWordIndex}
                 size={mode === "translation" ? "secondary" : "primary"}
+                showTajweed={showTajweed}
               />
             )}
 
@@ -125,6 +140,21 @@ export function HomeSpatialPreview({
 
             {mode === "translation" && showTranslation && (
               <span className="preview-attribution">{currentAyah.translatorAttribution}</span>
+            )}
+
+            {showTajweed && showArabic && (
+              <div className="tajweed-legend" aria-label="Tajweed color key">
+                {TAJWEED_LEGEND.map((item) => (
+                  <span key={item.rule} className="tajweed-legend-item">
+                    <span
+                      className="tajweed-legend-dot"
+                      style={{ background: item.color }}
+                      aria-hidden="true"
+                    />
+                    <span>{item.label}</span>
+                  </span>
+                ))}
+              </div>
             )}
           </>
         )}

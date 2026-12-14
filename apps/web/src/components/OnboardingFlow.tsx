@@ -24,6 +24,26 @@ const MODE_CARDS: ReadonlyArray<{
   { id: "translation", index: "03", label: "TRANSLATION", caption: "Meaning-first · Arabic above" },
 ];
 
+function TajweedSymbolIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {/* Iconic Arabic Maddah wave (~) + diamond nuqtah dot for Tajweed rules */}
+      <path d="M4.5 10.5c1.8-2.6 4.4-2.6 6.2 0 1.8 2.6 4.4 2.6 6.2 0 1-1.4 1.8-1.9 2.6-1.9" />
+      <rect x="10.4" y="15.2" width="3.2" height="3.2" transform="rotate(45 12 16.8)" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 function SettingsGearIcon() {
   return (
     <svg
@@ -159,6 +179,16 @@ export function OnboardingFlow({
             )}
             <button
               type="button"
+              className={`settings-icon-btn ${comfort.showTajweed ? "settings-icon-btn-active" : ""}`}
+              aria-label="Toggle Tajweed rules"
+              aria-pressed={comfort.showTajweed}
+              title={comfort.showTajweed ? "Tajweed rules: On" : "Tajweed rules: Off"}
+              onClick={() => updateComfort({ showTajweed: !comfort.showTajweed })}
+            >
+              <TajweedSymbolIcon />
+            </button>
+            <button
+              type="button"
               className={`settings-icon-btn ${showSettings ? "settings-icon-btn-active" : ""}`}
               aria-label="Settings"
               aria-expanded={showSettings}
@@ -185,6 +215,7 @@ export function OnboardingFlow({
           previousAyah={previewWindow?.previous ?? null}
           currentAyah={previewWindow?.current ?? null}
           nextAyah={previewWindow?.next ?? null}
+          showTajweed={comfort.showTajweed}
           reducedMotion={comfort.reducedMotion}
         />
 
@@ -506,6 +537,14 @@ export function OnboardingFlow({
                   />
                 </label>
                 <div className="checkbox-row">
+                  <label className="pixel-check">
+                    <input
+                      type="checkbox"
+                      checked={comfort.showTajweed}
+                      onChange={(e) => updateComfort({ showTajweed: e.target.checked })}
+                    />
+                    <span>Tajweed color rules</span>
+                  </label>
                   <label className="pixel-check">
                     <input
                       type="checkbox"

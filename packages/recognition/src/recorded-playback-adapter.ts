@@ -5,6 +5,9 @@ export interface RecordedSessionTrace {
   readonly id: string;
   readonly name: string;
   readonly description: string;
+  /** Optional same-origin recitation MP3 synchronized with event timestamps (e.g. QUL segments) */
+  readonly audioUrl?: string;
+  readonly reciterName?: string;
   readonly events: readonly RuntimeEvent[];
 }
 

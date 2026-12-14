@@ -117,7 +117,8 @@ body,
   color: var(--white);
 }
 
-.settings-icon-btn-active {
+.settings-icon-btn-active,
+.settings-icon-btn-active:hover {
   background: var(--white);
   border-color: var(--white);
   color: #000000;
@@ -890,6 +891,31 @@ body,
   text-align: center;
   color: rgba(255, 255, 255, 0.72);
   margin-top: 6px;
+}
+
+.tajweed-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 4px;
+  font-family: var(--font-latin);
+  font-size: 11px;
+  color: rgba(245, 245, 242, 0.68);
+}
+
+.tajweed-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tajweed-legend-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
 }
 
 .translation-text {

@@ -21,6 +21,8 @@ const XR_REDUCED_MOTION_HOLD = 1.0;
 export function App() {
   const {
     surface,
+    inferenceSource,
+    demoMuted,
     comfort,
     enableSanctuary,
     recenterNonce,
@@ -32,6 +34,7 @@ export function App() {
     startSession,
     pauseSession,
     resumeSession,
+    toggleDemoMuted,
     triggerRecenter,
     setMode,
     exitSession,
@@ -127,8 +130,10 @@ export function App() {
   );
 
   const handleEnterXr = async (kind: "ar" | "vr") => {
-    setXrSplashDone(false);
-    // Start session initialization immediately (mounts <XrScene> and prepares mic in user gesture)
+    // Skip 3D splash for audible QUL demo playback so word #1 syncs immediately with audio at t=0
+    const isDemo = useRuyahStore.getState().inferenceSource === "demo-playback";
+    setXrSplashDone(isDemo);
+    // Start session initialization immediately (mounts <XrScene> and prepares mic/audio in user gesture)
     const sessionPromise = startSession("spatial-xr");
 
     // Request WebXR session immediately on the next animation frame while user activation is fresh,
@@ -191,6 +196,7 @@ export function App() {
           presentation={presentation}
           reducedMotion={comfort.reducedMotion}
           surfaceStyle={comfort.surfaceStyle}
+          showTajweed={comfort.showTajweed}
         />
       )}
 
@@ -224,6 +230,11 @@ export function App() {
           ) : (
             <button type="button" className="chrome-btn" onClick={pauseSession}>
               Pause
+            </button>
+          )}
+          {inferenceSource === "demo-playback" && (
+            <button type="button" className="chrome-btn" onClick={toggleDemoMuted}>
+              {demoMuted ? "Unmute" : "Mute"}
             </button>
           )}
           <button type="button" className="chrome-btn" onClick={() => void exitSession()}>

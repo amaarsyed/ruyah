@@ -5,6 +5,7 @@ import {
   wrapLatinText,
   type WrappedArabicLine,
 } from "./arabic-layout.js";
+import { analyzeWordTajweed, TAJWEED_LEGEND } from "./tajweed.js";
 import { RUYAH_PALETTE, RUYAH_TYPOGRAPHY } from "./tokens.js";
 
 export interface SpatialCanvasDimensions {
@@ -164,6 +165,7 @@ function drawArabicLineWithHighlight(
   fontPx: number,
   baseColor: string,
   isFrameless: boolean,
+  showTajweed: boolean,
 ): void {
   ctx.save();
   ctx.direction = "rtl";
@@ -224,18 +226,37 @@ function drawArabicLineWithHighlight(
     isFrameless,
   );
 
-  // Overdraw active word in 100% luminous pure white clipped to its measured horizontal band
+  // Optional Tajweed word-level rule coloring via clipped overdraw (preserves 100% Arabic shaping)
+  if (showTajweed) {
+    for (let i = 0; i < line.words.length; i++) {
+      const word = line.words[i];
+      if (!word) continue;
+      const tj = analyzeWordTajweed(word);
+      if (!tj) continue;
+      const span = measureRtlWordSpan(line.words, i, centerX, measure);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(span.leftX - 6, y - fontPx * 0.95, span.width + 12, fontPx * 1.9);
+      ctx.clip();
+      drawOpticalText(ctx, line.text, centerX, y, tj.color, isFrameless);
+      ctx.restore();
+    }
+  }
+
+  // Overdraw active word in luminous highlight clipped to its measured horizontal band
   if (hasActive && activeSpan && localIdx >= 0) {
+    const activeWordText = line.words[localIdx] ?? "";
+    const activeTj = showTajweed ? analyzeWordTajweed(activeWordText) : null;
+    const activeFill = activeTj ? activeTj.color : RUYAH_PALETTE.activeWord;
     ctx.save();
     ctx.beginPath();
     ctx.rect(activeSpan.leftX - 8, y - fontPx * 0.95, activeSpan.width + 16, fontPx * 1.9);
     ctx.clip();
     if (isFrameless) {
-      // Subtle crisp dark contour + luminous pure-white glyph
       ctx.shadowColor = RUYAH_PALETTE.textShadowTight;
       ctx.shadowBlur = 8;
       ctx.shadowOffsetY = 1;
-      ctx.fillStyle = RUYAH_PALETTE.activeWord;
+      ctx.fillStyle = activeFill;
       ctx.fillText(line.text, centerX, y);
 
       ctx.shadowColor = RUYAH_PALETTE.activeWordOpticalGlow;
@@ -243,7 +264,7 @@ function drawArabicLineWithHighlight(
       ctx.shadowOffsetY = 0;
       ctx.fillText(line.text, centerX, y);
     } else {
-      ctx.fillStyle = RUYAH_PALETTE.activeWord;
+      ctx.fillStyle = activeFill;
       ctx.fillText(line.text, centerX, y);
     }
     ctx.restore();
@@ -393,16 +414,51 @@ function drawCalmWaitingState(
  * Defaults to `"frameless"` — 100% transparent floating typography with dual-pass
  * optical shadows and zero container box over real-world passthrough.
  */
-function getActiveWordGloss(state: PresentationState): string | null {
+function getActiveWordGloss(state: PresentationState, showTajweed: boolean): string | null {
   const ayah = state.currentAyah;
   const idx = state.activeWordIndex;
-  if (!ayah?.wordInsights || idx === null) return null;
-  const insight = ayah.wordInsights[idx - 1];
-  if (!insight) return null;
+  if (!ayah || idx === null) return null;
   const parts: string[] = [];
-  if (insight.transliteration) parts.push(insight.transliteration);
-  if (insight.translation) parts.push(insight.translation);
+  if (showTajweed) {
+    const word = ayah.words[idx - 1];
+    const tj = word ? analyzeWordTajweed(word) : null;
+    if (tj) parts.push(`${tj.label} (${tj.shortHint})`);
+  }
+  const insight = ayah.wordInsights?.[idx - 1];
+  if (insight?.transliteration) parts.push(insight.transliteration);
+  if (insight?.translation) parts.push(insight.translation);
   return parts.length > 0 ? parts.join("  ·  ") : null;
+}
+
+function drawTajweedLegend(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  y: number,
+  isFrameless: boolean,
+): void {
+  ctx.save();
+  ctx.direction = "ltr";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.font = `500 18px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
+
+  const gap = 28;
+  const dotSize = 8;
+  const items = TAJWEED_LEGEND.map((item) => ({
+    ...item,
+    textW: ctx.measureText(item.label).width,
+  }));
+  const totalW =
+    items.reduce((acc, it) => acc + dotSize + 8 + it.textW, 0) + gap * (items.length - 1);
+  let x = (width - totalW) / 2;
+
+  for (const item of items) {
+    ctx.fillStyle = item.color;
+    ctx.fillRect(x, y - dotSize / 2, dotSize, dotSize);
+    drawOpticalText(ctx, item.label, x + dotSize + 8, y, "rgba(245, 245, 242, 0.72)", isFrameless);
+    x += dotSize + 8 + item.textW + gap;
+  }
+  ctx.restore();
 }
 
 export function renderPresentationToCanvas(
@@ -410,6 +466,7 @@ export function renderPresentationToCanvas(
   state: PresentationState,
   surfaceStyle: SpatialSurfaceStyle = "frameless",
   resolutionScale = 1,
+  showTajweed = false,
 ): void {
   const scale = Number.isFinite(resolutionScale)
     ? Math.max(1, Math.min(1.5, resolutionScale))
@@ -541,13 +598,14 @@ export function renderPresentationToCanvas(
           arabicFontPx,
           RUYAH_PALETTE.primaryText,
           isFrameless,
+          showTajweed,
         );
       });
       nextY = startY + win.visibleLines.length * lineGap + 18;
     }
 
     if (showTranslation) {
-      const gloss = getActiveWordGloss(state);
+      const gloss = getActiveWordGloss(state, showTajweed);
       ctx.save();
       ctx.direction = "ltr";
       ctx.textAlign = "center";
@@ -568,6 +626,10 @@ export function renderPresentationToCanvas(
         drawOpticalText(ctx, line, centerX, transStartY + i * 48, secondaryTextColor, isFrameless);
       });
       ctx.restore();
+    }
+
+    if (showTajweed) {
+      drawTajweedLegend(ctx, dims.width, dims.height - 68, isFrameless);
     }
 
     drawProgressHairline(
@@ -625,12 +687,13 @@ export function renderPresentationToCanvas(
           arabicFontPx,
           RUYAH_PALETTE.primaryText,
           isFrameless,
+          showTajweed,
         );
       });
     }
 
     if (showTranslation) {
-      const gloss = getActiveWordGloss(state);
+      const gloss = getActiveWordGloss(state, showTajweed);
       ctx.save();
       ctx.direction = "ltr";
       ctx.textAlign = "center";
@@ -672,6 +735,10 @@ export function renderPresentationToCanvas(
       ctx.restore();
     }
 
+    if (showTajweed) {
+      drawTajweedLegend(ctx, dims.width, dims.height - 74, isFrameless);
+    }
+
     drawProgressHairline(
       ctx,
       dims.width,
@@ -706,6 +773,7 @@ export function renderPresentationToCanvas(
         arabicFontPx,
         RUYAH_PALETTE.primaryText,
         isFrameless,
+        showTajweed,
       );
     });
   }

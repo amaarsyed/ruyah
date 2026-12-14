@@ -26,6 +26,8 @@ export interface SpatialComfortSettings {
   readonly anchoringMode: AnchoringMode;
   /** Frameless transparent air (default), soft radial mist, or framed box */
   readonly surfaceStyle: SpatialSurfaceStyle;
+  /** Optional QUL-aligned Tajweed rule color cues (false = pure monochrome) */
+  readonly showTajweed: boolean;
   /** Virtual panel distance in metres (default 1.15 m, range 0.85..2.2) */
   readonly distanceM: number;
   /** Vertical angle relative to gaze in degrees (default -4 deg, range -18..8) */
@@ -83,6 +85,7 @@ export interface PresentationState {
 export const DEFAULT_COMFORT_SETTINGS: SpatialComfortSettings = {
   anchoringMode: "soft-follow",
   surfaceStyle: "frameless",
+  showTajweed: false,
   distanceM: 1.15,
   verticalOffsetDeg: -4,
   angularWidthDeg: 42,
