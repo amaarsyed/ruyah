@@ -16,8 +16,6 @@
 <br />
 
 [![Live App](https://img.shields.io/badge/LAUNCH%20LIVE%20APP-ruyah--sigma.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://ruyah-sigma.vercel.app)
-[![Ruyah CI](https://img.shields.io/github/actions/workflow/status/amaarsyed/ruyah/ci.yml?branch=main&style=for-the-badge&label=CI&color=111111&logo=github)](https://github.com/amaarsyed/ruyah/actions)
-[![TypeScript](https://img.shields.io/badge/100%25%20TypeScript-Strict-111111?style=for-the-badge&logo=typescript&logoColor=white)](#repository-guide)
 [![Tilawa v3](https://img.shields.io/badge/Tilawa%20v3-On--Device%20WASM-111111?style=for-the-badge)](https://tilawa.dev)
 [![Quran Foundation API](https://img.shields.io/badge/Quran%20Foundation%20API-%40quranjs%2Fapi-111111?style=for-the-badge)](https://quran.foundation)
 
