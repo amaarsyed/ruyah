@@ -8,6 +8,7 @@ import {
   selectArabicLineWindow,
   wrapLatinText,
 } from "../../packages/design-system/src/index.js";
+import { resolveSpatialPlatform } from "../../apps/web/src/hooks/useXrCapabilities.js";
 import {
   DEFAULT_COMFORT_SETTINGS,
   type PresentationState,
@@ -167,5 +168,49 @@ describe("Spatial Design System, RTL Arabic Wrapping & Anchoring Math", () => {
     expect(strokeRectCalls.length).toBe(0);
     // No large backdrop box fillRect (only crisp 4px underline & 3px progress hairline)
     expect(fillRectCalls.every(([, , , h]) => h <= 10)).toBe(true);
+
+    // High-DPI micro-OLED scale (1.35x on Apple Vision Pro) scales backing canvas cleanly
+    const transforms: number[][] = [];
+    const scaledCanvas = {
+      width: 0,
+      height: 0,
+      getContext: () => ({
+        ...mockCtx,
+        setTransform: (...args: number[]) => transforms.push(args),
+      }),
+    } as unknown as HTMLCanvasElement;
+    renderPresentationToCanvas(scaledCanvas, activeState, "frameless", 1.35);
+    expect(scaledCanvas.width).toBe(Math.round(1920 * 1.35));
+    expect(scaledCanvas.height).toBe(Math.round(1080 * 1.35));
+    expect(transforms[0]).toEqual([1.35, 0, 0, 1.35, 0, 0]);
+  });
+
+  it("identifies Apple Vision Pro, Meta Quest, and Desktop spatial platforms accurately", () => {
+    expect(
+      resolveSpatialPlatform({
+        supportsAr: false,
+        supportsVr: true,
+        userAgent:
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
+      }),
+    ).toBe("apple-vision-pro");
+
+    expect(
+      resolveSpatialPlatform({
+        supportsAr: true,
+        supportsVr: true,
+        userAgent:
+          "Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/34.0 Chrome/128.0 Safari/537.36",
+      }),
+    ).toBe("meta-quest");
+
+    expect(
+      resolveSpatialPlatform({
+        supportsAr: false,
+        supportsVr: false,
+        userAgent:
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      }),
+    ).toBe("desktop");
   });
 });

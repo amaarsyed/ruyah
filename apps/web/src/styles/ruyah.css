@@ -968,7 +968,7 @@ body,
 
 .progress-overlay {
   position: fixed;
-  top: 20px;
+  top: max(20px, env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
   z-index: 30;
@@ -979,6 +979,69 @@ body,
   font-family: var(--font-latin);
   font-size: 13px;
   color: var(--ivory);
+}
+
+/* Apple Vision Pro eye-gaze ergonomics: comfortable 48px+ targets and spacing */
+@media (pointer: coarse) {
+  .primary-cta,
+  .secondary-cta,
+  .seg-btn {
+    min-height: 48px;
+  }
+  .settings-icon-btn {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+/* Resizable visionOS Spatial Safari Cinema Subtitle-Strip Layout (e.g. 1100x300) */
+@media (max-height: 460px) {
+  .desktop-stage {
+    padding: 12px max(20px, env(safe-area-inset-right)) 12px max(20px, env(safe-area-inset-left));
+  }
+  .calm-card,
+  .calm-card.surface-frameless {
+    padding: 8px 16px;
+    gap: 10px;
+  }
+  .ayah-meta {
+    font-size: 12px;
+  }
+  .arabic-primary {
+    font-size: clamp(28px, 8.5vh, 46px);
+    line-height: 1.65;
+  }
+  .arabic-secondary {
+    font-size: clamp(22px, 6.5vh, 34px);
+    line-height: 1.6;
+  }
+  .translation-text {
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  .translation-ambient,
+  .translation-follow-along {
+    font-size: clamp(14px, 4.2vh, 18px);
+  }
+  .translation-translation {
+    font-size: clamp(16px, 5vh, 22px);
+  }
+  .desktop-progress-centered {
+    margin-top: 4px;
+  }
+  .session-chrome {
+    bottom: 8px;
+    left: auto;
+    right: 12px;
+    transform: none;
+    padding: 4px 6px;
+  }
+}
+
+@media (max-height: 380px) {
+  .surrounding-ayah {
+    display: none;
+  }
 }
 
 .reduced-motion,

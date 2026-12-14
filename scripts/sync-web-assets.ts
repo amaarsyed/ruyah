@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -25,7 +25,31 @@ for (const rel of [
   fs.copyFileSync(path.join(SRC, rel), path.join(DST, rel));
 }
 
-// Sync onnxruntime-web's WASM binary to public/ort/ so both Vite dev, production builds,
+// 1. Sync self-hosted SIL OFL Amiri Quran font for 100% offline & WebKit COEP-safe rendering
+const fontSrc = path.join(ROOT, "assets/fonts/AmiriQuran-Regular.woff2");
+const fontDstDir = path.join(ROOT, "apps/web/public/fonts");
+if (fs.existsSync(fontSrc)) {
+  fs.mkdirSync(fontDstDir, { recursive: true });
+  fs.copyFileSync(fontSrc, path.join(fontDstDir, "AmiriQuran-Regular.woff2"));
+}
+
+// 2. Emit same-origin static AudioWorklet script so Safari / visionOS under COEP: require-corp
+// never rejects a dynamic `blob:` worklet URL (generated at build time; zero JS tracked in Git).
+const workletModDist = path.join(ROOT, "packages/audio/dist/capture-worklet.js");
+const workletModSrc = path.join(ROOT, "packages/audio/src/capture-worklet.ts");
+const workletModPath = fs.existsSync(workletModDist) ? workletModDist : workletModSrc;
+const workletMod = (await import(pathToFileURL(workletModPath).href)) as {
+  buildAudioWorkletProcessorSource: () => string;
+};
+const audioDstDir = path.join(ROOT, "apps/web/public/audio");
+fs.mkdirSync(audioDstDir, { recursive: true });
+fs.writeFileSync(
+  path.join(audioDstDir, "ruyah-capture-worklet.js"),
+  workletMod.buildAudioWorkletProcessorSource().trimStart(),
+  "utf8",
+);
+
+// 3. Sync onnxruntime-web's WASM binary to public/ort/ so both Vite dev, production builds,
 // Web Workers, and offline Service Worker caching resolve it deterministically at /ort/.
 const recReq = createRequire(path.join(ROOT, "packages/recognition/package.json"));
 const ortDistDir = path.dirname(recReq.resolve("onnxruntime-web"));

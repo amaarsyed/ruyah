@@ -5,10 +5,12 @@
  *   (falling back to offline cache when disconnected).
  * - Cache-first for immutable hashed bundles, Qur'an dataset JSON, ONNX WASM, icons, and fonts.
  */
-const CACHE_NAME = "ruyah-offline-v2";
+const CACHE_NAME = "ruyah-offline-v3";
 
 const PRECACHE_URLS: readonly string[] = [
   "/manifest.webmanifest",
+  "/fonts/AmiriQuran-Regular.woff2",
+  "/audio/ruyah-capture-worklet.js",
   "/icons/icon-192.png",
   "/icons/ruyah-logo.png",
   "/icons/icon-512.png",

@@ -397,15 +397,24 @@ export function renderPresentationToCanvas(
   canvas: HTMLCanvasElement,
   state: PresentationState,
   surfaceStyle: SpatialSurfaceStyle = "frameless",
+  resolutionScale = 1,
 ): void {
+  const scale = Number.isFinite(resolutionScale)
+    ? Math.max(1, Math.min(1.5, resolutionScale))
+    : 1;
   const dims = getCanvasDimensionsForMode(state.mode);
-  if (canvas.width !== dims.width || canvas.height !== dims.height) {
-    canvas.width = dims.width;
-    canvas.height = dims.height;
+  const pixelWidth = Math.round(dims.width * scale);
+  const pixelHeight = Math.round(dims.height * scale);
+  if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
   }
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
+  if (typeof ctx.setTransform === "function") {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  }
   ctx.clearRect(0, 0, dims.width, dims.height);
 
   const current = state.currentAyah;
