@@ -54,8 +54,8 @@ Ramadan is a time to reconnect yourself with the Qur'an. Yet following live reci
 Ruyah brings **canonical Uthmani Arabic text**, **synchronized on-device recitation tracking**, **live word-by-word transliteration & meaning**, and **verified English translations** into one calm, frameless spatial experience suspended right in front of you — so you can stay present with the recitation without ever switching devices.
 
 - **Built for learners & listeners:** Designed for non-Arabic speakers, students of Hifz, new Muslims, and anyone looking to deepen their relationship with the Qur'an — whether listening to a favorite reciter, revising memorized verses, or studying translations at home.
-- **Zero-container spatial design:** Inspired by Apple visionOS and cinema subtitles — pure monochrome black-and-white typography with authentic self-hosted `Amiri Quran` calligraphy, Apple SF Pro translations, and dual-pass optical shadows that float transparently in passthrough air with zero distracting borders.
-- **Strictly offline-first & privacy-respecting:** On-device microphone recognition runs inside a Web Worker via **Tilawa v3** (`@tilawa/core@2.4.0`, zero audio ever leaves your device or gets recorded), paired with a bundled 6,236-ayah canonical dataset and server-side **Quran Foundation API** (`@quranjs/api`) word-by-word enrichment.
+- **Zero-container spatial design:** Inspired by Apple visionOS and cinema subtitles — pure monochrome black-and-white typography with authentic self-hosted `Amiri Quran` calligraphy, Apple SF Pro translations, an optional one-tap **Tajweed symbol toggle** (*Madd, Ghunnah, Qalqalah, Idghām / Iqlāb*), and dual-pass optical shadows that float transparently in passthrough air with zero distracting borders.
+- **Strictly offline-first & privacy-respecting:** On-device microphone recognition runs inside a Web Worker via **Tilawa v3** (`@tilawa/core@2.4.0`, zero audio ever leaves your device or gets recorded), paired with a bundled 6,236-ayah canonical dataset, **QUL** recitation audio + millisecond word segments for an audible instant demo, and server-side **Quran Foundation API** (`@quranjs/api`) word-by-word enrichment.
 - **Respectful scope:** We intentionally focused on recitation, reflection, listening, and memorization **outside of formal prayer**, respecting differences in Islamic jurisprudence surrounding technology during *salah*.
 
 ---
@@ -76,10 +76,15 @@ Ruyah brings **canonical Uthmani Arabic text**, **synchronized on-device recitat
     </td>
   </tr>
   <tr>
-    <td align="center" colspan="2">
-      <img src="docs/assets/preview-word-by-word.png" alt="Live Quran Foundation API word-by-word transliteration and meaning beneath active Arabic word" width="72%" />
+    <td align="center" width="50%">
+      <img src="docs/assets/preview-word-by-word.png" alt="Live Quran Foundation API word-by-word transliteration and meaning beneath active Arabic word" width="100%" />
       <br />
-      <sub><strong>3. Live Word-by-Word Meaning via Quran Foundation API</strong> — As each word illuminates (<code>رَبِّ</code>), Ruyah whispers its scholar-reviewed pronunciation &amp; meaning (<code>rabbi · the Lord</code>) right above the full verse translation — with instant offline fallback.</sub>
+      <sub><strong>3. Live Word-by-Word Meaning (Quran Foundation API)</strong> — As each word illuminates (<code>رَبِّ</code>), Ruyah whispers its pronunciation &amp; meaning (<code>rabbi · the Lord</code>) right above the full verse translation.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/preview-vr-tajweed.png" alt="Audible QUL Try Demo in 3D VR with optional Tajweed rule highlighting and live word-by-word gloss" width="100%" />
+      <br />
+      <sub><strong>4. Optional Tajweed Mode &amp; Audible QUL Demo</strong> — Toggle the top-right Tajweed symbol for canonical color cues (<em>Madd, Ghunnah, Qalqalah, Idghām / Iqlāb</em>) synced to Mishary Alafasy's QUL word segments with <code>Mute</code> control.</sub>
     </td>
   </tr>
 </table>
@@ -103,6 +108,7 @@ Ruyah adapts to how you listen and learn — all three modes consume one shared 
 
 Open the **Settings gear icon** (top-right on Home) to customize and auto-save your spatial setup locally on your headset or browser:
 
+- **Tajweed Rules Toggle:** Tap the calligraphy **Tajweed symbol** right beside Settings on the Home header to toggle canonical Uthmani Tajweed cues (*Madd, Ghunnah, Qalqalah, Idghām / Iqlāb*) with 100% unbroken `Amiri Quran` cursive shaping (off by default to preserve pure monochrome).
 - **VR Backdrop:** `TRANSPARENT` (100% frameless `alpha = 0` air with dual-pass optical shadows — default), `SOFT MIST` (edge-less radial feather for sunlit rooms), or `FRAMED BOX` (obsidian monochrome card with pixel corner pips).
 - **Anchoring:** `SOFT HEAD-FOLLOW` (gently tracks head yaw beyond a 12° deadzone and downward gaze pitch so looking down keeps the verse close and upright — zero backward lectern tilt) or `WORLD-LOCKED`.
 - **Virtual Distance & Scale:** Tunable `0.85 m – 2.20 m` (default `1.15 m`), vertical offset `-18° .. +8°`, and overlay scale `75% – 140%`.
@@ -116,7 +122,7 @@ Open the **Settings gear icon** (top-right on Home) to customize and auto-save y
 
 **No installation required:** open **[https://ruyah-sigma.vercel.app](https://ruyah-sigma.vercel.app)** directly in any modern browser, Meta Quest Browser, or Apple Vision Pro Safari.
 
-- **Instant Demo (No Mic Needed):** Pick **`02 FOLLOW-ALONG`** → click **`TRY DEMO`** (VR icon) to watch live deterministic Surah Al-Fatihah tracking, word-by-word highlighting, and Quran Foundation glosses immediately.
+- **Instant Audible Demo (No Mic Needed):** Pick **`02 FOLLOW-ALONG`** (and optionally tap the top-right **Tajweed symbol**) → click **`TRY DEMO`** (VR icon) to immediately **hear** Mishary Rashid Alafasy reciting Surah Al-Fatihah synced millisecond-for-millisecond to verified QUL word segments, complete with live Quran Foundation word-by-word glosses and a `Mute / Unmute` control.
 - **Live Recitation:** Click **`ENTER PASSTHROUGH (AR)`** (Quest), **`FLOATING WINDOW (PASSTHROUGH)`** (Vision Pro), or **`DESKTOP`**, allow microphone access, and recite any ayah continuously for ~2 seconds to lock canonical Uthmani text hands-free.
 
 <details>
@@ -168,14 +174,14 @@ Ruyah strictly decouples on-device audio capture, ML recognition, canonical Qur'
 | Path | Responsibility |
 | :--- | :--- |
 | [`api/quran/`](api/quran) | Server-side Vercel Functions (`/api/quran/status`, `/api/quran/ayah`) powered by `@quranjs/api/server` (OAuth2 credentials strictly server-side) |
-| [`apps/web`](apps/web) | Home screen, Settings modal, Desktop/Vision Pro floating window, WebXR entry, PWA Service Worker (`ruyah-offline-v3`), and Shift+D Inspector |
+| [`apps/web`](apps/web) | Home screen (with top-right Tajweed symbol &amp; Settings modal), Desktop/Vision Pro floating window, WebXR entry, audible QUL demo, PWA Service Worker (`ruyah-offline-v4`), and Shift+D Inspector |
 | [`apps/companion`](apps/companion) | Optional Node.js laptop inference server (`Tilawa v3`) streaming structured recitation events over a reconnectable WebSocket protocol |
 | [`packages/audio`](packages/audio) | Lossless native-rate `AudioWorklet` capture, bounded ring buffer, and Safari/visionOS `AudioContext` recovery |
 | [`packages/recognition`](packages/recognition) | `Tilawa v3` Web Worker adapter with automatic crash recovery, WebKit single-threaded WASM fallback, companion WS client, and deterministic replay |
 | [`packages/runtime`](packages/runtime) | Typed 10-state FSM (`UNINITIALIZED → TRACKING → UNCERTAIN → RESYNCHRONIZING`) and temporal reconciler |
 | [`packages/quran`](packages/quran) | Offline canonical Uthmani Hafs resolver (114 surahs, 6,236 ayahs, verified translations, Bismillah & alignment validation) |
 | [`packages/spatial`](packages/spatial) | React Three Fiber / WebXR scene, upright gaze-pitch anchoring, transparent 3D launch splash, and 3D look-and-pinch `SpatialControlBar` |
-| [`packages/design-system`](packages/design-system) | Frameless optical shadow canvas renderer, RTL Arabic word-span measurement, monochrome tokens, and micro-OLED DPI scaling |
+| [`packages/design-system`](packages/design-system) | Frameless optical shadow canvas renderer, canonical Uthmani Tajweed classifier, RTL Arabic word-span measurement, monochrome tokens, and micro-OLED DPI scaling |
 | [`packages/telemetry`](packages/telemetry) & [`packages/evaluation`](packages/evaluation) | P50/P95/P99 latency instrumentation and 14-scenario deterministic evaluation suite |
 
 </details>
@@ -191,7 +197,7 @@ All quality checks run automatically on every push in [GitHub Actions CI](https:
 | **TypeScript Build (`pnpm build`)** | 11 / 11 workspace packages compiled (`0` errors, `0` tracked `.js` source files) |
 | **Strict Typecheck (`pnpm typecheck`)** | Workspaces + scripts + Vercel `/api/quran/*.ts` (`0` errors) |
 | **Lint & Architectural Boundaries (`pnpm lint`)** | `0` errors across all packages, apps, scripts, and API routes |
-| **Unit & Integration Tests (`pnpm test`)** | **25 / 25 passed** across 9 test suites (Tilawa v3 contract, audio continuity, worker crash recovery, reconciler, anchoring, frameless canvas, Vision Pro detection, Companion WS, PWA manifest) |
+| **Unit & Integration Tests (`pnpm test`)** | **26 / 26 passed** across 9 test suites (Tilawa v3 contract, Tajweed rule classification, audio continuity, worker crash recovery, reconciler, anchoring, frameless canvas, Vision Pro detection, Companion WS, PWA manifest) |
 | **Deterministic Evaluation (`pnpm eval:deterministic`)** | **14 / 14 scenarios passed** · `100%` ayah accuracy · `100%` word alignment · `0` false verse transitions · `0` canonical mapping errors |
 
 > Full machine-readable and human-readable reports: [BENCHMARK_REPORT.md](docs/evaluation/BENCHMARK_REPORT.md) · [benchmark-latest.json](docs/evaluation/benchmark-latest.json).
@@ -246,7 +252,8 @@ pnpm eval:deterministic    # Run 14-scenario deterministic tracking evaluation
 
 ## Built With & Acknowledgements
 
-- **[Quran Foundation API](https://quran.foundation) (`@quranjs/api`)** — Scholar-reviewed Uthmani script and live word-by-word transliteration & English meaning via server-side OAuth2.
+- **[Quran Foundation API](https://quran.foundation) (`@quranjs/api`)** — Scholar-reviewed Uthmani script, live word-by-word transliteration &amp; English meaning via server-side OAuth2, and verified recitation timestamps.
+- **[QUL — Quranic Universal Library](https://qul.tarteel.ai)** — Millisecond word-by-word recitation segments (Mishary Rashid Alafasy Al-Fatihah demo audio) and canonical Uthmani / Tajweed orthographic foundations.
 - **[Tilawa v3](https://tilawa.dev) (`@tilawa/core@2.4.0`)** — On-device Qur'an verse & phoneme recognition engine (`24MB` Lite / `65MB` Full) powering offline recitation tracking.
 - **Canonical Qur'an Data & Typography** — Verified Uthmani Hafs text (Tanzil / QUL), Saheeh International & M. M. Pickthall translations, and self-hosted **Amiri Quran** (SIL OFL 1.1) paired with Apple SF Pro. See [dataset provenance & attributions](assets/quran/PROVENANCE.md) and [dataset manifest](assets/quran/dataset-manifest.json).
 - **Spatial & Web Stack** — React, TypeScript, Vite, Three.js, React Three Fiber, React Three XR, Zustand, ONNX Runtime Web, and custom Ruyah monochrome pixel-art branding.
