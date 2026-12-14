@@ -695,19 +695,31 @@ body,
   }
 }
 
-/* Desktop Companion View */
+/* Desktop Companion View — 1:1 visual parity with Frameless Monochrome VR overlay */
+@keyframes surahZoomSettle {
+  from {
+    opacity: 0.72;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .desktop-stage {
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px;
+  padding: clamp(24px, 4vw, 48px);
+  background: var(--bg-deep);
 }
 
 .calm-card {
   width: 100%;
-  max-width: 1020px;
+  max-width: 1080px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0;
@@ -718,10 +730,23 @@ body,
   transition: opacity 200ms ease;
 }
 
+.desktop-surah-enter {
+  animation: surahZoomSettle 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .calm-card.surface-frameless {
   background: transparent;
   border: none;
   padding: 24px 32px;
+  gap: 22px;
+}
+
+.calm-card.surface-mist {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(0, 0, 0, 0) 70%
+  );
 }
 
 .waiting-card {
@@ -733,15 +758,19 @@ body,
 
 .waiting-card.surface-frameless {
   padding: 24px;
-  gap: 14px;
+  gap: 16px;
 }
 
 .status-dot {
   width: 10px;
   height: 10px;
-  border-radius: 999px;
-  background: var(--sage);
+  border-radius: 0;
+  background: var(--white);
   transition: box-shadow 120ms ease, background-color 180ms ease;
+}
+
+.status-dot-idle {
+  background: rgba(255, 255, 255, 0.55);
 }
 
 .status-dot-hearing {
@@ -753,11 +782,15 @@ body,
 }
 
 .waiting-title {
-  font-size: 20px;
-  color: var(--ivory);
+  font-family: var(--font-latin);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--white);
 }
 
 .waiting-subtitle {
+  font-family: var(--font-latin);
   font-size: 14px;
   color: var(--silver);
 }
@@ -766,53 +799,69 @@ body,
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 13px;
-  color: var(--silver);
+  font-family: var(--font-latin);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.ayah-meta-centered {
+  justify-content: center;
+  gap: 8px;
+}
+
+.ayah-meta-pip {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--white);
+  flex-shrink: 0;
 }
 
 .surah-arabic-meta {
   font-family: var(--font-arabic);
-  font-size: 18px;
+  font-size: 19px;
+  font-weight: 400;
 }
 
 .holding-pill {
-  color: var(--sage);
-  font-size: 12px;
+  color: var(--silver);
+  font-size: 13px;
 }
 
 .bismillah-header {
   font-family: var(--font-arabic);
   font-size: 28px;
   text-align: center;
-  color: var(--silver);
-  opacity: 0.75;
+  color: rgba(245, 245, 242, 0.62);
 }
 
 .arabic-text {
   font-family: var(--font-arabic);
   text-align: center;
-  line-height: 2.05;
+  line-height: 2.02;
   color: var(--ivory);
 }
 
 .arabic-primary {
-  font-size: clamp(32px, 4.2vw, 54px);
+  font-size: clamp(40px, 5.2vw, 68px);
 }
 
 .arabic-secondary {
-  font-size: clamp(26px, 3vw, 38px);
+  font-size: clamp(30px, 3.6vw, 46px);
 }
 
 .arabic-surrounding {
-  font-size: clamp(20px, 2.2vw, 28px);
+  font-size: clamp(22px, 2.5vw, 32px);
 }
 
 .arabic-muted {
-  color: rgba(245, 241, 232, 0.38);
+  color: rgba(245, 245, 242, 0.46);
 }
 
 .arabic-word {
-  color: rgba(245, 245, 242, 0.72);
+  color: rgba(245, 245, 242, 0.68);
 }
 
 .arabic-muted .arabic-word {
@@ -827,34 +876,55 @@ body,
   border-bottom: 2px solid var(--white);
   border-radius: 0;
   padding: 0 4px;
-  text-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.38);
   transition:
     color 160ms ease,
     text-shadow 160ms ease;
 }
 
 .translation-text {
+  font-family: var(--font-latin);
   text-align: center;
-  line-height: 1.65;
-  color: var(--silver);
+  line-height: 1.6;
+  color: rgba(238, 240, 242, 0.88);
   margin-top: 14px;
 }
 
 .translation-ambient,
 .translation-follow-along {
-  font-size: 18px;
+  font-size: clamp(18px, 2vw, 22px);
 }
 
 .translation-translation {
-  font-size: 24px;
-  color: var(--ivory);
+  font-size: clamp(22px, 2.6vw, 30px);
+  color: var(--white);
 }
 
 .translator-footer {
+  font-family: var(--font-latin);
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--silver);
-  opacity: 0.7;
+  opacity: 0.78;
+}
+
+.desktop-progress-track {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  margin-top: 6px;
+}
+
+.desktop-progress-centered {
+  width: 220px;
+  margin: 10px auto 0;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.desktop-progress-fill {
+  height: 100%;
+  background: var(--white);
+  transition: width 180ms ease;
 }
 
 /* Minimal auto-receding session chrome (zero clutter during recitation) */
@@ -865,12 +935,12 @@ body,
   transform: translateX(-50%);
   z-index: 20;
   display: flex;
-  gap: 8px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  background: rgba(14, 16, 20, 0.78);
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 0;
+  background: rgba(6, 6, 8, 0.88);
   border: 1px solid var(--border);
-  opacity: 0.22;
+  opacity: 0.24;
   transition: opacity 200ms ease;
 }
 
@@ -880,17 +950,20 @@ body,
 }
 
 .chrome-btn {
-  padding: 7px 12px;
-  border-radius: 999px;
+  padding: 6px 12px;
+  border-radius: 0;
   border: none;
   background: transparent;
   color: var(--ivory);
+  font-family: var(--font-latin);
   font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
 }
 
 .chrome-btn:hover {
-  background: rgba(245, 241, 232, 0.09);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--white);
 }
 
 .progress-overlay {
@@ -900,11 +973,12 @@ body,
   transform: translateX(-50%);
   z-index: 30;
   padding: 10px 18px;
-  border-radius: 999px;
-  background: rgba(18, 20, 24, 0.88);
+  border-radius: 0;
+  background: rgba(6, 6, 8, 0.92);
   border: 1px solid var(--border);
+  font-family: var(--font-latin);
   font-size: 13px;
-  color: var(--silver);
+  color: var(--ivory);
 }
 
 .reduced-motion,
