@@ -216,6 +216,7 @@ export function OnboardingFlow({
           currentAyah={previewWindow?.current ?? null}
           nextAyah={previewWindow?.next ?? null}
           showTajweed={comfort.showTajweed}
+          showWordUnderline={comfort.showWordUnderline}
           reducedMotion={comfort.reducedMotion}
         />
 
@@ -544,6 +545,14 @@ export function OnboardingFlow({
                       onChange={(e) => updateComfort({ showTajweed: e.target.checked })}
                     />
                     <span>Tajweed color rules</span>
+                  </label>
+                  <label className="pixel-check">
+                    <input
+                      type="checkbox"
+                      checked={comfort.showWordUnderline}
+                      onChange={(e) => updateComfort({ showWordUnderline: e.target.checked })}
+                    />
+                    <span>Underline active Arabic word</span>
                   </label>
                   <label className="pixel-check">
                     <input

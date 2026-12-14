@@ -97,6 +97,7 @@ describe("Spatial Design System, RTL Arabic Wrapping & Anchoring Math", () => {
 
   it("defaults to frameless transparent mode and draws zero container box or border in waiting & active states", () => {
     expect(DEFAULT_COMFORT_SETTINGS.surfaceStyle).toBe("frameless");
+    expect(DEFAULT_COMFORT_SETTINGS.showWordUnderline).toBe(false);
 
     const strokeRectCalls: number[][] = [];
     const fillRectCalls: number[][] = [];

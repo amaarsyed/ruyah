@@ -118,6 +118,9 @@ function loadPersistedSettings(): PersistedSettings {
       if (typeof c.showTajweed === "boolean") {
         comfort.showTajweed = c.showTajweed;
       }
+      if (typeof c.showWordUnderline === "boolean") {
+        comfort.showWordUnderline = c.showWordUnderline;
+      }
       out.comfort = comfort;
     }
     return out;

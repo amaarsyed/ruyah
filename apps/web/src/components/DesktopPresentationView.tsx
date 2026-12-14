@@ -11,6 +11,7 @@ export interface DesktopPresentationViewProps {
   readonly reducedMotion: boolean;
   readonly surfaceStyle?: SpatialSurfaceStyle;
   readonly showTajweed?: boolean;
+  readonly showWordUnderline?: boolean;
 }
 
 function ArabicWordsLine({
@@ -18,12 +19,14 @@ function ArabicWordsLine({
   activeWordIndex,
   size,
   showTajweed = false,
+  showWordUnderline = false,
   muted = false,
 }: {
   readonly ayah: CanonicalAyahView;
   readonly activeWordIndex: number | null;
   readonly size: "primary" | "secondary" | "surrounding";
   readonly showTajweed?: boolean;
+  readonly showWordUnderline?: boolean;
   readonly muted?: boolean;
 }) {
   return (
@@ -39,7 +42,13 @@ function ArabicWordsLine({
         return (
           <span key={wordPos}>
             <span
-              className={isActive ? "arabic-word-active" : "arabic-word"}
+              className={
+                isActive
+                  ? showWordUnderline
+                    ? "arabic-word-active arabic-word-underline"
+                    : "arabic-word-active"
+                  : "arabic-word"
+              }
               style={tj ? { color: tj.color } : undefined}
               title={tj ? `${tj.label} (${tj.shortHint})` : undefined}
             >
@@ -63,6 +72,7 @@ export function DesktopPresentationView({
   reducedMotion,
   surfaceStyle = "frameless",
   showTajweed = false,
+  showWordUnderline = false,
 }: DesktopPresentationViewProps) {
   const { currentAyah, previousAyah, nextAyah, mode, displayPreference, activeWordIndex } =
     presentation;
@@ -208,6 +218,7 @@ export function DesktopPresentationView({
               activeWordIndex={activeWordIndex}
               size={mode === "translation" ? "secondary" : "primary"}
               showTajweed={showTajweed}
+              showWordUnderline={showWordUnderline}
             />
           )}
           {showArabic && showTranslation && activeGloss && (

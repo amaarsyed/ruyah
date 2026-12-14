@@ -197,6 +197,7 @@ export function App() {
           reducedMotion={comfort.reducedMotion}
           surfaceStyle={comfort.surfaceStyle}
           showTajweed={comfort.showTajweed}
+          showWordUnderline={comfort.showWordUnderline}
         />
       )}
 

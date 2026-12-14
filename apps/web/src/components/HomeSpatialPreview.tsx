@@ -13,6 +13,7 @@ export interface HomeSpatialPreviewProps {
   readonly currentAyah: CanonicalAyahView | null;
   readonly nextAyah: CanonicalAyahView | null;
   readonly showTajweed?: boolean;
+  readonly showWordUnderline?: boolean;
   readonly reducedMotion: boolean;
 }
 
@@ -21,12 +22,14 @@ function PreviewArabicWords({
   activeWordIndex,
   size,
   showTajweed = false,
+  showWordUnderline = false,
   muted = false,
 }: {
   readonly ayah: CanonicalAyahView;
   readonly activeWordIndex: number | null;
   readonly size: "primary" | "secondary" | "surrounding";
   readonly showTajweed?: boolean;
+  readonly showWordUnderline?: boolean;
   readonly muted?: boolean;
 }) {
   return (
@@ -42,7 +45,13 @@ function PreviewArabicWords({
         return (
           <span key={wordPos}>
             <span
-              className={isActive ? "arabic-word-active" : "arabic-word"}
+              className={
+                isActive
+                  ? showWordUnderline
+                    ? "arabic-word-active arabic-word-underline"
+                    : "arabic-word-active"
+                  : "arabic-word"
+              }
               style={tj ? { color: tj.color } : undefined}
               title={tj ? `${tj.label} (${tj.shortHint})` : undefined}
             >
@@ -68,6 +77,7 @@ export function HomeSpatialPreview({
   currentAyah,
   nextAyah,
   showTajweed = false,
+  showWordUnderline = false,
   reducedMotion,
 }: HomeSpatialPreviewProps) {
   const wordCount = currentAyah?.words.length ?? 4;
@@ -120,6 +130,7 @@ export function HomeSpatialPreview({
                 activeWordIndex={activeWordIndex}
                 size={mode === "translation" ? "secondary" : "primary"}
                 showTajweed={showTajweed}
+                showWordUnderline={showWordUnderline}
               />
             )}
 

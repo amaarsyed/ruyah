@@ -28,6 +28,8 @@ export interface SpatialComfortSettings {
   readonly surfaceStyle: SpatialSurfaceStyle;
   /** Optional QUL-aligned Tajweed rule color cues (false = pure monochrome) */
   readonly showTajweed: boolean;
+  /** Optional underline beneath the active Arabic word (false by default for cleaner diacritics) */
+  readonly showWordUnderline: boolean;
   /** Virtual panel distance in metres (default 1.15 m, range 0.85..2.2) */
   readonly distanceM: number;
   /** Vertical angle relative to gaze in degrees (default -4 deg, range -18..8) */
@@ -86,6 +88,7 @@ export const DEFAULT_COMFORT_SETTINGS: SpatialComfortSettings = {
   anchoringMode: "soft-follow",
   surfaceStyle: "frameless",
   showTajweed: false,
+  showWordUnderline: false,
   distanceM: 1.15,
   verticalOffsetDeg: -4,
   angularWidthDeg: 42,

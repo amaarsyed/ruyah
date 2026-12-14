@@ -874,13 +874,17 @@ body,
   line-height: 1.38;
   color: var(--white);
   background: transparent;
-  border-bottom: 2px solid var(--white);
+  border-bottom: none;
   border-radius: 0;
   padding: 0 4px;
-  text-shadow: 0 0 18px rgba(255, 255, 255, 0.38);
+  text-shadow: 0 0 22px rgba(255, 255, 255, 0.48);
   transition:
     color 160ms ease,
     text-shadow 160ms ease;
+}
+
+.arabic-word-underline {
+  border-bottom: 2px solid var(--white);
 }
 
 .word-gloss-line {

@@ -166,6 +166,7 @@ function drawArabicLineWithHighlight(
   baseColor: string,
   isFrameless: boolean,
   showTajweed: boolean,
+  showWordUnderline: boolean,
 ): void {
   ctx.save();
   ctx.direction = "rtl";
@@ -198,22 +199,23 @@ function drawArabicLineWithHighlight(
       );
     }
 
-    // Crisp floating white underline beneath active word (zero box in frameless mode)
-    ctx.save();
-    if (isFrameless) {
-      ctx.shadowColor = RUYAH_PALETTE.textShadowTight;
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 2;
+    if (showWordUnderline) {
+      ctx.save();
+      if (isFrameless) {
+        ctx.shadowColor = RUYAH_PALETTE.textShadowTight;
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 2;
+      }
+      ctx.fillStyle = RUYAH_PALETTE.activeUnderline;
+      const padX = isFrameless ? 8 : 18;
+      ctx.fillRect(
+        activeSpan.leftX - padX,
+        y + fontPx * 0.62 - 4,
+        activeSpan.width + padX * 2,
+        4,
+      );
+      ctx.restore();
     }
-    ctx.fillStyle = RUYAH_PALETTE.activeUnderline;
-    const padX = isFrameless ? 8 : 18;
-    ctx.fillRect(
-      activeSpan.leftX - padX,
-      y + fontPx * 0.62 - 4,
-      activeSpan.width + padX * 2,
-      4,
-    );
-    ctx.restore();
   }
 
   // Draw complete RTL shaped line first so Amiri Quran ligatures & diacritics stay 100% intact.
@@ -467,6 +469,7 @@ export function renderPresentationToCanvas(
   surfaceStyle: SpatialSurfaceStyle = "frameless",
   resolutionScale = 1,
   showTajweed = false,
+  showWordUnderline = false,
 ): void {
   const scale = Number.isFinite(resolutionScale)
     ? Math.max(1, Math.min(1.5, resolutionScale))
@@ -599,6 +602,7 @@ export function renderPresentationToCanvas(
           RUYAH_PALETTE.primaryText,
           isFrameless,
           showTajweed,
+          showWordUnderline,
         );
       });
       nextY = startY + win.visibleLines.length * lineGap + 18;
@@ -688,6 +692,7 @@ export function renderPresentationToCanvas(
           RUYAH_PALETTE.primaryText,
           isFrameless,
           showTajweed,
+          showWordUnderline,
         );
       });
     }
@@ -774,6 +779,7 @@ export function renderPresentationToCanvas(
         RUYAH_PALETTE.primaryText,
         isFrameless,
         showTajweed,
+        showWordUnderline,
       );
     });
   }
