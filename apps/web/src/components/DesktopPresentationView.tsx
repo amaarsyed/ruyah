@@ -1,3 +1,4 @@
+import { analyzeWordTajweed, TAJWEED_LEGEND } from "@ruyah/design-system";
 import type {
   CanonicalAyahView,
   PresentationState,
@@ -9,17 +10,20 @@ export interface DesktopPresentationViewProps {
   readonly presentation: PresentationState;
   readonly reducedMotion: boolean;
   readonly surfaceStyle?: SpatialSurfaceStyle;
+  readonly showTajweed?: boolean;
 }
 
 function ArabicWordsLine({
   ayah,
   activeWordIndex,
   size,
+  showTajweed = false,
   muted = false,
 }: {
   readonly ayah: CanonicalAyahView;
   readonly activeWordIndex: number | null;
   readonly size: "primary" | "secondary" | "surrounding";
+  readonly showTajweed?: boolean;
   readonly muted?: boolean;
 }) {
   return (
@@ -31,9 +35,16 @@ function ArabicWordsLine({
       {ayah.words.map((word, idx) => {
         const wordPos = idx + 1;
         const isActive = !muted && activeWordIndex === wordPos;
+        const tj = !muted && showTajweed ? analyzeWordTajweed(word) : null;
         return (
           <span key={wordPos}>
-            <span className={isActive ? "arabic-word-active" : "arabic-word"}>{word}</span>
+            <span
+              className={isActive ? "arabic-word-active" : "arabic-word"}
+              style={tj ? { color: tj.color } : undefined}
+              title={tj ? `${tj.label} (${tj.shortHint})` : undefined}
+            >
+              {word}
+            </span>
             {idx < ayah.words.length - 1 ? " " : ""}
           </span>
         );
@@ -51,6 +62,7 @@ export function DesktopPresentationView({
   presentation,
   reducedMotion,
   surfaceStyle = "frameless",
+  showTajweed = false,
 }: DesktopPresentationViewProps) {
   const { currentAyah, previousAyah, nextAyah, mode, displayPreference, activeWordIndex } =
     presentation;
@@ -128,10 +140,15 @@ export function DesktopPresentationView({
     activeWordIndex !== null && currentAyah.wordInsights
       ? currentAyah.wordInsights[activeWordIndex - 1] ?? null
       : null;
-  const activeGloss =
-    activeInsight && (activeInsight.transliteration || activeInsight.translation)
-      ? [activeInsight.transliteration, activeInsight.translation].filter(Boolean).join(" · ")
+  const activeTj =
+    showTajweed && activeWordIndex !== null
+      ? analyzeWordTajweed(currentAyah.words[activeWordIndex - 1] ?? "")
       : null;
+  const glossParts: string[] = [];
+  if (activeTj) glossParts.push(`${activeTj.label} (${activeTj.shortHint})`);
+  if (activeInsight?.transliteration) glossParts.push(activeInsight.transliteration);
+  if (activeInsight?.translation) glossParts.push(activeInsight.translation);
+  const activeGloss = glossParts.length > 0 ? glossParts.join(" · ") : null;
 
   return (
     <div className={`desktop-stage ${reducedMotion ? "reduced-motion" : ""}`}>
@@ -190,6 +207,7 @@ export function DesktopPresentationView({
               ayah={currentAyah}
               activeWordIndex={activeWordIndex}
               size={mode === "translation" ? "secondary" : "primary"}
+              showTajweed={showTajweed}
             />
           )}
           {showArabic && showTranslation && activeGloss && (
@@ -208,6 +226,21 @@ export function DesktopPresentationView({
 
         {mode === "translation" && showTranslation && (
           <footer className="translator-footer">{currentAyah.translatorAttribution}</footer>
+        )}
+
+        {showTajweed && showArabic && (
+          <div className="tajweed-legend" aria-label="Tajweed color key">
+            {TAJWEED_LEGEND.map((item) => (
+              <span key={item.rule} className="tajweed-legend-item">
+                <span
+                  className="tajweed-legend-dot"
+                  style={{ background: item.color }}
+                  aria-hidden="true"
+                />
+                <span>{item.label}</span>
+              </span>
+            ))}
+          </div>
         )}
 
         <div

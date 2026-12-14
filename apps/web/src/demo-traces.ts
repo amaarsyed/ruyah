@@ -45,14 +45,57 @@ function buildAyahEvents(
   return { events, nextSeq: seq, nextMs: t + 380 };
 }
 
+/**
+ * Verified QUL / Quran Foundation millisecond word segments for Mishary Rashid Alafasy
+ * reciting Surah Al-Fatihah (1:1–1:7, `/audio/al-fatihah-alafasy.mp3`, 46.5s).
+ * Tuple format: [ayahId, wordIndex, startMs]
+ */
+const QUL_FATIHA_WORD_SEGMENTS: ReadonlyArray<readonly [number, number, number]> = [
+  // 1:1 (0..6090ms)
+  [1, 1, 0],
+  [1, 2, 580],
+  [1, 3, 1409],
+  [1, 4, 2502],
+  // 1:2 (6025..11550ms)
+  [2, 1, 6025],
+  [2, 2, 7025],
+  [2, 3, 7885],
+  [2, 4, 8515],
+  // 1:3 (11615..16180ms)
+  [3, 1, 11615],
+  [3, 2, 12855],
+  // 1:4 (16245..20830ms)
+  [4, 1, 16245],
+  [4, 2, 17065],
+  [4, 3, 17665],
+  // 1:5 (20885..27520ms)
+  [5, 1, 20885],
+  [5, 2, 21875],
+  [5, 3, 22645],
+  [5, 4, 23765],
+  // 1:6 (27585..33110ms)
+  [6, 1, 27585],
+  [6, 2, 28325],
+  [6, 3, 29225],
+  // 1:7 (33185..46360ms)
+  [7, 1, 33185],
+  [7, 2, 33935],
+  [7, 3, 34855],
+  [7, 4, 35875],
+  [7, 5, 36805],
+  [7, 6, 37395],
+  [7, 7, 38565],
+  [7, 8, 39565],
+  [7, 9, 39855],
+];
+
 function createFatihaTrace(): RecordedSessionTrace {
-  const wordCounts = [4, 4, 2, 3, 4, 3, 9];
   const events: RuntimeEvent[] = [
     {
       type: "ModelInitialized",
       sequence: 1,
       timestampMs: 0,
-      modelVersion: "tilawa-v2-lite-c16-l128-int8 (recorded demo)",
+      modelVersion: "tilawa-v3-lite-c16-l256-int8 (QUL word segments)",
       referenceVersion: "ref-v3",
       tier: "lite",
       executionProvider: "recorded-playback",
@@ -61,17 +104,15 @@ function createFatihaTrace(): RecordedSessionTrace {
     },
   ];
   let seq = 2;
-  let t = 450;
-  for (let ayah = 1; ayah <= wordCounts.length; ayah++) {
-    const built = buildAyahEvents(seq, t, 1, ayah, wordCounts[ayah - 1]!, 520);
-    events.push(...built.events);
-    seq = built.nextSeq;
-    t = built.nextMs;
+  for (const [ayahId, wordIndex, startMs] of QUL_FATIHA_WORD_SEGMENTS) {
+    events.push(obs(seq++, startMs, 1, ayahId, wordIndex, 0.94, "locked"));
   }
   return {
     id: "demo-fatiha",
-    name: "Surah Al-Fatiha (1:1–7)",
-    description: "Continuous word-by-word recitation of Surah Al-Fatiha",
+    name: "Surah Al-Fatihah (1:1–7 · Mishary Alafasy Audio)",
+    description: "Audible recitation synced to verified QUL millisecond word segments",
+    audioUrl: "/audio/al-fatihah-alafasy.mp3",
+    reciterName: "Mishary Rashid Alafasy",
     events,
   };
 }

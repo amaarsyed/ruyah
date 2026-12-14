@@ -78,6 +78,7 @@ export function QuranSpatialPanel({
       presentation,
       comfort.surfaceStyle,
       scale,
+      comfort.showTajweed,
     );
     canvasAndTexture.texture.needsUpdate = true;
 
@@ -96,7 +97,7 @@ export function QuranSpatialPanel({
     } else if (surahId === null) {
       lastSurahIdRef.current = null;
     }
-  }, [canvasAndTexture, presentation, comfort.surfaceStyle, scale, fontReady]);
+  }, [canvasAndTexture, presentation, comfort.surfaceStyle, comfort.showTajweed, scale, fontReady]);
 
   useFrame(() => {
     const mat = materialRef.current;

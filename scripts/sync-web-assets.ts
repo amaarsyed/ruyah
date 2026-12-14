@@ -49,6 +49,18 @@ fs.writeFileSync(
   "utf8",
 );
 
+// Sync QUL / QuranicAudio Al-Fatihah demo recitation MP3 for offline-safe audible TRY DEMO
+const demoAudioSrc = path.join(ROOT, "assets/audio/al-fatihah-alafasy.mp3");
+const demoAudioDst = path.join(audioDstDir, "al-fatihah-alafasy.mp3");
+if (fs.existsSync(demoAudioSrc)) {
+  const audioStat = fs.statSync(demoAudioSrc);
+  const needsAudioCopy =
+    !fs.existsSync(demoAudioDst) || fs.statSync(demoAudioDst).size !== audioStat.size;
+  if (needsAudioCopy) {
+    fs.copyFileSync(demoAudioSrc, demoAudioDst);
+  }
+}
+
 // 3. Sync onnxruntime-web's WASM binary to public/ort/ so both Vite dev, production builds,
 // Web Workers, and offline Service Worker caching resolve it deterministically at /ort/.
 const recReq = createRequire(path.join(ROOT, "packages/recognition/package.json"));
