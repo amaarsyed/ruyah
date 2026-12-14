@@ -2,5 +2,6 @@
 *.ts linguist-language=TypeScript
 *.tsx linguist-language=TypeScript
 assets/quran/** linguist-vendored
+assets/launch-animation/** linguist-generated
 docs/evaluation/benchmark-latest.json linguist-generated
 pnpm-lock.yaml linguist-generated
