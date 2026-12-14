@@ -42,7 +42,7 @@ export const TAJWEED_LEGEND: readonly TajweedMatch[] = [
 ];
 
 // Canonical Uthmani Hafs orthographic markers (QUL / Tanzil Unicode codepoints)
-const MADD_RE = /[\u0622\u0653\u0670]/u; // Alef with Madda (آ), combining Maddah (ٓ), or dagger alif (ٰ)
+const MADD_RE = /(?:\u0622|\u0653|\u0670)/u; // Alef with Madda (آ), combining Maddah (ٓ), or dagger alif (ٰ)
 const GHUNNAH_RE = /[نم][\u064E-\u0650]?\u0651/u; // Noon or Meem Mushaddadah (نّ / مّ)
 const QALQALAH_RE = /[قطبجد][\u0652\u06E1]/u; // Qalqalah letters with Sukun (ْ / ۡ)
 const IQLAB_IDGHAM_RE = /[\u06E2\u06ED]|[\u064B\u064C\u064D]|ن[\u0652\u06E1]/u; // High Meem, Tanwin, or Noon Sakinah
