@@ -7,6 +7,7 @@ import { QuranSpatialPanel } from "./QuranSpatialPanel.js";
 import { SanctuaryEnvironment } from "./SanctuaryEnvironment.js";
 import { SpatialAnchoringRig } from "./SpatialAnchoringRig.js";
 import { SpatialControlBar, type SpatialSessionActions } from "./SpatialControlBar.js";
+import { SpatialVoiceWaveform } from "./SpatialVoiceWaveform.js";
 import {
   SpatialLaunchSplash,
   type SpatialSplashFrameRenderer,
@@ -28,6 +29,7 @@ export interface XrSceneProps {
   readonly resolutionScale?: number;
   readonly sessionActions?: SpatialSessionActions;
   readonly launchSplash?: XrLaunchSplashConfig;
+  readonly getAudioLevel?: () => number;
   readonly onFrameSample?: (deltaMs: number) => void;
 }
 
@@ -84,6 +86,7 @@ function InnerXrScene({
   resolutionScale = 1,
   sessionActions,
   launchSplash,
+  getAudioLevel,
   onFrameSample,
 }: Omit<XrSceneProps, "xrStore">) {
   const mode = useXR((s) => s.mode);
@@ -92,6 +95,14 @@ function InnerXrScene({
   const splashActive = Boolean(launchSplash?.active);
   const dims = getCanvasDimensionsForMode(presentation.mode);
   const panelSize = computeSpatialPanelSize(comfort, dims.aspectRatio);
+  const isHolding =
+    presentation.isHoldingLastConfirmed ||
+    presentation.runtimeState === "RESYNCHRONIZING" ||
+    presentation.runtimeState === "UNCERTAIN";
+  const isWaiting = !presentation.currentAyah && presentation.runtimeState !== "ERROR";
+  const waveformPos: readonly [number, number, number] = isWaiting
+    ? [0, 0.045, 0.004]
+    : [0, panelSize.heightM / 2 + 0.018, 0.004];
 
   return (
     <>
@@ -114,6 +125,16 @@ function InnerXrScene({
               comfort={comfort}
               resolutionScale={resolutionScale}
             />
+            {getAudioLevel && (isWaiting || presentation.currentAyah !== null) && (
+              <SpatialVoiceWaveform
+                getAudioLevel={getAudioLevel}
+                position={waveformPos}
+                variant={isWaiting ? "waiting" : "inline"}
+                emphasized={isHolding || isWaiting}
+                reducedMotion={comfort.reducedMotion}
+                paused={presentation.runtimeState === "PAUSED"}
+              />
+            )}
             {inImmersiveXr && sessionActions && (
               <SpatialControlBar
                 panelHeightM={panelSize.heightM}
@@ -150,6 +171,7 @@ export function XrScene(props: XrSceneProps) {
           resolutionScale={props.resolutionScale}
           sessionActions={props.sessionActions}
           launchSplash={props.launchSplash}
+          getAudioLevel={props.getAudioLevel}
           onFrameSample={props.onFrameSample}
         />
       </XR>

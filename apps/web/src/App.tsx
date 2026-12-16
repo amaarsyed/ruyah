@@ -1,6 +1,8 @@
+import { BrowserMicController } from "@ruyah/audio";
 import { XrScene, type SpatialSplashFrameRenderer } from "@ruyah/spatial";
 import { createXRStore } from "@react-three/xr";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { sampleLiveAudioEnergy } from "./audio/live-audio-level";
 import { AccessibilityLiveRegion } from "./components/AccessibilityLiveRegion";
 import { DesktopPresentationView } from "./components/DesktopPresentationView";
 import { DeveloperInspector } from "./components/DeveloperInspector";
@@ -32,6 +34,7 @@ export function App() {
     presentation,
     bootstrapQuran,
     startSession,
+    ensureMicRunning,
     pauseSession,
     resumeSession,
     toggleDemoMuted,
@@ -45,11 +48,31 @@ export function App() {
   const xrCaps = useXrCapabilities();
   const [splashDone, setSplashDone] = useState(false);
   const [xrSplashDone, setXrSplashDone] = useState(true);
+  const [pendingXrEntry, setPendingXrEntry] = useState<"ar" | "vr" | null>(null);
   const xrRendererCache = useRef<WeakMap<HTMLCanvasElement, RuyahRenderer>>(new WeakMap());
 
   useEffect(() => {
     void bootstrapQuran();
   }, [bootstrapQuran]);
+
+  // Whenever WebXR enters or exits an immersive session on Meta Quest / Vision Pro,
+  // re-verify the AudioContext and MediaStreamTrack so OS audio-HAL switches never mute the mic.
+  useEffect(() => {
+    let prevSession = xrStore.getState().session;
+    const unsub = xrStore.subscribe((state) => {
+      if (state.session !== prevSession) {
+        prevSession = state.session;
+        if (state.session) {
+          setPendingXrEntry(null);
+          void ensureMicRunning();
+          window.setTimeout(() => void ensureMicRunning(), 450);
+        } else {
+          void ensureMicRunning();
+        }
+      }
+    });
+    return unsub;
+  }, [ensureMicRunning]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -129,31 +152,75 @@ export function App() {
     [triggerRecenter, setMode, pauseSession, resumeSession, exitSession],
   );
 
-  const handleEnterXr = async (kind: "ar" | "vr") => {
-    // Skip 3D splash for audible QUL demo playback so word #1 syncs immediately with audio at t=0
-    const isDemo = useRuyahStore.getState().inferenceSource === "demo-playback";
-    setXrSplashDone(isDemo);
-    // Start session initialization immediately (mounts <XrScene> and prepares mic/audio in user gesture)
-    const sessionPromise = startSession("spatial-xr");
+  const enterImmersiveXr = useCallback(
+    async (kind: "ar" | "vr") => {
+      const sessionMode = kind === "ar" ? "immersive-ar" : "immersive-vr";
+      const xr = navigator.xr;
+      if (!xr || !(await xr.isSessionSupported(sessionMode))) return;
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      if (kind === "ar") {
+        await xrStore.enterAR();
+      } else {
+        await xrStore.enterVR();
+      }
+      setPendingXrEntry(null);
+      await ensureMicRunning();
+      window.setTimeout(() => void ensureMicRunning(), 500);
+    },
+    [ensureMicRunning],
+  );
 
-    // Request WebXR session immediately on the next animation frame while user activation is fresh,
-    // so Quest Passthrough enters right away and displays the transparent 3D launch splash while loading.
+  const handleEnterXr = async (kind: "ar" | "vr") => {
+    setPendingXrEntry(null);
+    // Skip 3D splash for audible QUL demo playback so word #1 syncs immediately with audio at t=0
+    const currentSource = useRuyahStore.getState().inferenceSource;
+    const isDemo = currentSource === "demo-playback";
+    setXrSplashDone(isDemo);
+
+    // Prepare mic synchronously inside the tap gesture.
+    // Critical Meta Quest fix: if mic permission has not been granted yet, resolve the 2D
+    // permission prompt BEFORE entering immersive-ar/vr so Quest never hides the dialog behind XR.
+    const preparedMic =
+      currentSource === "browser-worker" ? BrowserMicController.prepare() : null;
+    let micAlreadyGranted = false;
+    if (preparedMic && typeof navigator !== "undefined" && navigator.permissions?.query) {
+      try {
+        const perm = await navigator.permissions.query({
+          name: "microphone" as PermissionName,
+        });
+        micAlreadyGranted = perm.state === "granted";
+      } catch {
+        // Safari/older browsers may not support microphone permission query
+      }
+    }
+
+    const sessionPromise = startSession("spatial-xr", preparedMic);
+
+    if (preparedMic && !micAlreadyGranted) {
+      // Wait for user to allow microphone in 2D browser before entering Quest immersive mode
+      try {
+        await preparedMic.streamPromise;
+      } catch {
+        // Permission denied or mic error — sessionPromise reports it cleanly
+      }
+    }
+
     const sessionMode = kind === "ar" ? "immersive-ar" : "immersive-vr";
     try {
       const xr = navigator.xr;
       if (xr && (await xr.isSessionSupported(sessionMode))) {
-        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-        if (kind === "ar") {
-          await xrStore.enterAR();
-        } else {
-          await xrStore.enterVR();
-        }
+        await enterImmersiveXr(kind);
       }
     } catch {
-      // Desktop browsers without WebXR hardware remain cleanly in the live 3D spatial preview
+      // If transient user activation expired while accepting the Quest mic permission prompt,
+      // surface a 1-tap banner so the user can enter Passthrough/VR immediately with mic active.
+      if (navigator.xr && (await navigator.xr.isSessionSupported(sessionMode).catch(() => false))) {
+        setPendingXrEntry(kind);
+      }
     }
 
     await sessionPromise;
+    await ensureMicRunning();
   };
 
   return (
@@ -185,8 +252,21 @@ export function App() {
           resolutionScale={xrCaps.canvasResolutionScale}
           sessionActions={spatialSessionActions}
           launchSplash={xrLaunchSplash}
+          getAudioLevel={sampleLiveAudioEnergy}
           onFrameSample={recordXrFrameSample}
         />
+      )}
+
+      {surface === "spatial-xr" && pendingXrEntry && (
+        <button
+          type="button"
+          className="xr-enter-banner"
+          onClick={() => void enterImmersiveXr(pendingXrEntry).catch(() => {})}
+        >
+          {pendingXrEntry === "ar"
+            ? "MIC READY · TAP TO ENTER PASSTHROUGH (AR)"
+            : "MIC READY · TAP TO ENTER IMMERSIVE VR"}
+        </button>
       )}
 
       <DeveloperInspector />
@@ -238,7 +318,14 @@ export function App() {
               {demoMuted ? "Unmute" : "Mute"}
             </button>
           )}
-          <button type="button" className="chrome-btn" onClick={() => void exitSession()}>
+          <button
+            type="button"
+            className="chrome-btn"
+            onClick={() => {
+              setPendingXrEntry(null);
+              void exitSession();
+            }}
+          >
             Exit
           </button>
         </nav>

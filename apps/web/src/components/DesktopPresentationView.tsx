@@ -5,6 +5,7 @@ import type {
   SpatialSurfaceStyle,
 } from "@ruyah/protocol";
 import { BISMILLAH_UTHMANI } from "@ruyah/quran";
+import { VoiceWaveform } from "./VoiceWaveform";
 
 export interface DesktopPresentationViewProps {
   readonly presentation: PresentationState;
@@ -88,7 +89,6 @@ export function DesktopPresentationView({
 
   if (!currentAyah) {
     const hearingVoice = presentation.audioActivityDbfs > -55;
-    const levelNorm = Math.max(0, Math.min(1, (presentation.audioActivityDbfs + 60) / 45));
     const isQuietIdle =
       isFrameless &&
       presentation.runtimeState === "LISTENING" &&
@@ -116,24 +116,17 @@ export function DesktopPresentationView({
     return (
       <div className={`desktop-stage ${reducedMotion ? "reduced-motion" : ""}`}>
         <div className={`calm-card waiting-card ${surfaceClass}`}>
-          <span
-            className={`status-dot ${
-              presentation.runtimeState === "ERROR"
-                ? "status-dot-warn"
-                : hearingVoice || presentation.observedPosition !== null
-                  ? "status-dot-hearing"
-                  : isQuietIdle
-                    ? "status-dot-idle"
-                    : ""
-            }`}
-            style={
-              !reducedMotion && levelNorm > 0.04
-                ? {
-                    boxShadow: `0 0 0 ${Math.round(4 + levelNorm * 14)}px rgba(255, 255, 255, 0.18)`,
-                  }
-                : undefined
-            }
-          />
+          {presentation.runtimeState === "ERROR" ? (
+            <span className="status-dot status-dot-warn" />
+          ) : (
+            <VoiceWaveform
+              variant="waiting"
+              emphasized
+              reducedMotion={reducedMotion}
+              paused={presentation.runtimeState === "PAUSED"}
+              ariaLabel="Listening for Qur'an recitation"
+            />
+          )}
           {!isQuietIdle && <p className="waiting-title">{statusText}</p>}
           {!isFrameless && <p className="waiting-subtitle">{subtitleText}</p>}
         </div>
@@ -160,14 +153,19 @@ export function DesktopPresentationView({
               {currentAyah.surahNameTransliteration} · {currentAyah.surahId}:{currentAyah.ayahId}
             </span>
             <span aria-hidden="true">·</span>
-            {presentation.isHoldingLastConfirmed ||
-            presentation.runtimeState === "RESYNCHRONIZING" ? (
-              <span className="holding-pill">Holding verified ayah</span>
-            ) : (
-              <span dir="rtl" lang="ar" className="surah-arabic-meta">
-                {currentAyah.surahNameArabic}
-              </span>
-            )}
+            <span dir="rtl" lang="ar" className="surah-arabic-meta">
+              {currentAyah.surahNameArabic}
+            </span>
+            <VoiceWaveform
+              variant="inline"
+              emphasized={
+                presentation.isHoldingLastConfirmed ||
+                presentation.runtimeState === "RESYNCHRONIZING" ||
+                presentation.runtimeState === "UNCERTAIN"
+              }
+              reducedMotion={reducedMotion}
+              paused={presentation.runtimeState === "PAUSED"}
+            />
           </header>
         ) : (
           <header className="ayah-meta">
@@ -175,14 +173,21 @@ export function DesktopPresentationView({
               Surah {currentAyah.surahNameTransliteration} · {currentAyah.surahId}:
               {currentAyah.ayahId}
             </span>
-            {presentation.isHoldingLastConfirmed ||
-            presentation.runtimeState === "RESYNCHRONIZING" ? (
-              <span className="holding-pill">Holding verified ayah · Listening…</span>
-            ) : (
+            <span className="ayah-meta-right">
+              <VoiceWaveform
+                variant="inline"
+                emphasized={
+                  presentation.isHoldingLastConfirmed ||
+                  presentation.runtimeState === "RESYNCHRONIZING" ||
+                  presentation.runtimeState === "UNCERTAIN"
+                }
+                reducedMotion={reducedMotion}
+                paused={presentation.runtimeState === "PAUSED"}
+              />
               <span dir="rtl" lang="ar" className="surah-arabic-meta">
                 {currentAyah.surahNameArabic}
               </span>
-            )}
+            </span>
           </header>
         )}
 

@@ -73,7 +73,7 @@ export class TilawaWebWorkerAdapter implements RecognitionAdapter {
       this.emit({
         type: "TrackingLost",
         sequence: ++this.seq,
-        timestampMs: performance.now(),
+        timestampMs: Date.now(),
         reason: "worker_restarting",
       });
 
@@ -113,7 +113,7 @@ export class TilawaWebWorkerAdapter implements RecognitionAdapter {
       this.emit({
         type: "RuntimeError",
         sequence: ++this.seq,
-        timestampMs: performance.now(),
+        timestampMs: Date.now(),
         code: "TILAWA_WORKER_CRASH",
         message: msg,
         recoverable: true,
@@ -160,7 +160,8 @@ export class TilawaWebWorkerAdapter implements RecognitionAdapter {
         if (data.type === "progress") {
           onProgress?.(data.progress);
         } else if (data.type === "event") {
-          this.emit(data.event);
+          // Always stamp main-thread Date.now() so worker and main-thread inactivity clocks match
+          this.emit({ ...data.event, timestampMs: Date.now() });
         } else if (data.type === "initialized") {
           finishResolve();
         } else if (data.type === "error") {
@@ -173,7 +174,7 @@ export class TilawaWebWorkerAdapter implements RecognitionAdapter {
             this.emit({
               type: "TrackingLost",
               sequence: ++this.seq,
-              timestampMs: performance.now(),
+              timestampMs: Date.now(),
               reason: "recognizer_lost",
             });
             return;
@@ -181,7 +182,7 @@ export class TilawaWebWorkerAdapter implements RecognitionAdapter {
           this.emit({
             type: "RuntimeError",
             sequence: ++this.seq,
-            timestampMs: performance.now(),
+            timestampMs: Date.now(),
             code: "TILAWA_WORKER_ERROR",
             message: data.message,
             recoverable: data.recoverable,
@@ -264,7 +265,7 @@ export class TilawaWebWorkerAdapter implements RecognitionAdapter {
     });
     const normalized = normalizeTilawaEvent(this.fallbackEngine.capabilities, {
       nextSequence: () => ++this.seq,
-      nowMs: () => performance.now(),
+      nowMs: () => Date.now(),
       initDurationMs: performance.now() - initStart,
       fromCache: sawFromCache,
     });
@@ -305,7 +306,7 @@ export class TilawaWebWorkerAdapter implements RecognitionAdapter {
         for (const ev of events) {
           const normalized = normalizeTilawaEvent(ev, {
             nextSequence: () => ++this.seq,
-            nowMs: () => performance.now(),
+            nowMs: () => Date.now(),
             inferenceDurationMs: inferMs,
           });
           if (normalized) this.emit(normalized);
@@ -367,7 +368,7 @@ export class TilawaWebWorkerAdapter implements RecognitionAdapter {
     } else if (this.fallbackEngine) {
       this.fallbackPaused = true;
       this.fallbackQueue.length = 0;
-      this.emit({ type: "SessionPaused", sequence: ++this.seq, timestampMs: performance.now() });
+      this.emit({ type: "SessionPaused", sequence: ++this.seq, timestampMs: Date.now() });
     }
   }
 
@@ -376,7 +377,7 @@ export class TilawaWebWorkerAdapter implements RecognitionAdapter {
       this.worker.postMessage({ type: "resume" });
     } else if (this.fallbackEngine) {
       this.fallbackPaused = false;
-      this.emit({ type: "SessionResumed", sequence: ++this.seq, timestampMs: performance.now() });
+      this.emit({ type: "SessionResumed", sequence: ++this.seq, timestampMs: Date.now() });
     }
   }
 

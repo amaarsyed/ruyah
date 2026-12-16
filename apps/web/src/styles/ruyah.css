@@ -820,15 +820,77 @@ body,
   flex-shrink: 0;
 }
 
+.ayah-meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .surah-arabic-meta {
   font-family: var(--font-arabic);
   font-size: 19px;
   font-weight: 400;
 }
 
-.holding-pill {
-  color: var(--silver);
-  font-size: 13px;
+.voice-waveform {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.voice-waveform-inline {
+  gap: 2.5px;
+  height: 16px;
+  margin-left: 4px;
+}
+
+.voice-waveform-waiting {
+  gap: 4px;
+  height: 36px;
+}
+
+.voice-waveform-bar {
+  display: block;
+  height: 100%;
+  background: var(--white);
+  border-radius: 0;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.voice-waveform-inline .voice-waveform-bar {
+  width: 2px;
+}
+
+.voice-waveform-waiting .voice-waveform-bar {
+  width: 3px;
+}
+
+.voice-waveform-emphasized .voice-waveform-bar {
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+}
+
+.xr-enter-banner {
+  position: fixed;
+  top: max(20px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  padding: 10px 18px;
+  border: 1px solid var(--white);
+  background: rgba(0, 0, 0, 0.9);
+  color: var(--white);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.xr-enter-banner:hover {
+  background: var(--white);
+  color: #000000;
 }
 
 .bismillah-header {

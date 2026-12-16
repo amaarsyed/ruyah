@@ -104,4 +104,46 @@ describe("Audio Pipeline — 16 kHz Resampling & Bounded Queues", () => {
     // Verify sample-exact continuity across 128-sample block boundary (index 127 -> 128)
     expect(emitted[0]!.samples[128]).toBeCloseTo(Math.sin((2 * Math.PI * 220 * 128) / 44_100), 6);
   });
+
+  it("applies noise-gated adaptive vocal gain for quiet Meta Quest headset microphones", () => {
+    const src = buildAudioWorkletProcessorSource(TARGET_SAMPLE_RATE, DEFAULT_NATIVE_CAPTURE_SAMPLES);
+    const emitted: Array<{ samples: Float32Array; sampleRate: number; rmsDbfs: number }> = [];
+
+    class MockWorkletProcessor {
+      port = {
+        onmessage: null as ((ev: { data: unknown }) => void) | null,
+        postMessage: (msg: { samples: Float32Array; sampleRate: number; rmsDbfs: number }) => {
+          emitted.push(msg);
+        },
+      };
+    }
+
+    let RegisteredCtor: (new () => { process(inputs: Float32Array[][]): boolean }) | null = null;
+    new Function("AudioWorkletProcessor", "sampleRate", "registerProcessor", src)(
+      MockWorkletProcessor,
+      48_000,
+      (_name: string, ctor: typeof RegisteredCtor) => {
+        RegisteredCtor = ctor;
+      },
+    );
+
+    const proc = new RegisteredCtor!();
+    // Simulate a quiet Meta Quest bottom-edge mic (~-37 dBFS sine wave) over 5 frames
+    let counter = 0;
+    for (let f = 0; f < 5; f++) {
+      for (let b = 0; b < 16; b++) {
+        const block = new Float32Array(128);
+        for (let i = 0; i < 128; i++) {
+          block[i] = 0.02 * Math.sin((2 * Math.PI * 300 * counter++) / 48_000);
+        }
+        proc.process([[block]]);
+      }
+    }
+
+    expect(emitted).toHaveLength(5);
+    const rawDbfs = 20 * Math.log10(0.02 / Math.SQRT2); // ~ -37 dBFS
+    // Adaptive gain should lift quiet speech meaningfully above raw level without clipping
+    expect(emitted[4]!.rmsDbfs).toBeGreaterThan(rawDbfs + 6);
+    expect(emitted[4]!.rmsDbfs).toBeLessThan(-10);
+  });
 });

@@ -36,6 +36,8 @@ export class RecitationRuntimeOrchestrator {
   private displayPreference: DisplayPreference;
   private translationId: TranslationId;
   private audioActivityDbfs = -100;
+  private lastAudioNotifyMs = 0;
+  private lastVoiceActive = false;
   private executionProvider: string | null = null;
   private modelVersion: string | null = null;
   private errorMessage: string | null = null;
@@ -197,18 +199,34 @@ export class RecitationRuntimeOrchestrator {
     };
     this.recordAndBroadcast(frameEvent);
 
-    if (this.fsm.state === "LISTENING" && meta.rmsDbfs > -55) {
+    let stateChanged = false;
+    const voiceActive = meta.rmsDbfs > -55;
+
+    if (this.fsm.state === "LISTENING" && voiceActive) {
       this.fsm.transition("ACQUIRING_POSITION", "speech_detected", now);
+      stateChanged = true;
     }
 
     const inactivityState = this.reconciler.evaluateInactivity(now, this.fsm.state);
     if (inactivityState !== this.fsm.state) {
       this.isHoldingLastConfirmed = Boolean(this.reconciler.confirmedPosition);
       this.fsm.transition(inactivityState, "silence_timeout", now);
+      stateChanged = true;
     }
 
     this.adapter.pushAudio(samples, sampleRate, now);
-    this.notifyState();
+
+    // Avoid broadcasting 24 Hz React/WebGL state updates on raw audio frames when no ayah or
+    // FSM state changed (live waveforms read the zero-overhead audio level bus at 60–90 Hz).
+    // Notify immediately on FSM transitions or voice-onset edges while waiting for first lock.
+    const voiceEdgeWhileWaiting =
+      !this.reconciler.confirmedPosition && voiceActive !== this.lastVoiceActive;
+    this.lastVoiceActive = voiceActive;
+
+    if (stateChanged || voiceEdgeWhileWaiting || (!this.reconciler.confirmedPosition && now - this.lastAudioNotifyMs >= 350)) {
+      this.lastAudioNotifyMs = now;
+      this.notifyState();
+    }
   }
 
   pause(): void {

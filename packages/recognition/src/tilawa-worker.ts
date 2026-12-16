@@ -160,7 +160,7 @@ async function drainQueue(): Promise<void> {
       for (const ev of events) {
         const normalized = normalizeTilawaEvent(ev, {
           nextSequence: nextSeq,
-          nowMs: () => performance.now(),
+          nowMs: () => Date.now(),
           inferenceDurationMs: inferMs,
         });
         if (normalized) {
@@ -263,7 +263,7 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
         const initDurationMs = performance.now() - initStart;
         const normalized = normalizeTilawaEvent(tilawa.capabilities, {
           nextSequence: nextSeq,
-          nowMs: () => performance.now(),
+          nowMs: () => Date.now(),
           initDurationMs,
           fromCache: sawFromCache,
         });

@@ -299,23 +299,14 @@ function drawCalmWaitingState(
     const pipY = isQuietIdle ? height / 2 : height / 2 - 28;
     const pipSize = isQuietIdle ? 10 : 14;
 
-    if (levelNorm > 0.04 && state.runtimeState !== "ERROR" && state.runtimeState !== "PAUSED") {
-      const haloSize = pipSize + 10 + Math.round(levelNorm * 24);
-      ctx.fillStyle = RUYAH_PALETTE.activeWordGlow;
-      ctx.fillRect(width / 2 - haloSize / 2, pipY - haloSize / 2, haloSize, haloSize);
+    if (state.runtimeState === "ERROR") {
+      ctx.save();
+      ctx.shadowColor = RUYAH_PALETTE.textShadowTight;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = RUYAH_PALETTE.warningAmber;
+      ctx.fillRect(width / 2 - pipSize / 2, pipY - pipSize / 2, pipSize, pipSize);
+      ctx.restore();
     }
-
-    ctx.save();
-    ctx.shadowColor = RUYAH_PALETTE.textShadowTight;
-    ctx.shadowBlur = 14;
-    ctx.fillStyle =
-      state.runtimeState === "ERROR"
-        ? RUYAH_PALETTE.warningAmber
-        : isQuietIdle
-          ? "rgba(255, 255, 255, 0.55)"
-          : RUYAH_PALETTE.activeWord;
-    ctx.fillRect(width / 2 - pipSize / 2, pipY - pipSize / 2, pipSize, pipSize);
-    ctx.restore();
 
     if (!isQuietIdle) {
       const whisper =
@@ -510,10 +501,7 @@ export function renderPresentationToCanvas(
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = `500 ${RUYAH_TYPOGRAPHY.metadataPx}px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
-    const tag =
-      state.isHoldingLastConfirmed || state.runtimeState === "RESYNCHRONIZING"
-        ? `▪ ${current.surahNameTransliteration} · ${current.surahId}:${current.ayahId} · Holding verified ayah`
-        : `▪ ${current.surahNameTransliteration} · ${current.surahId}:${current.ayahId} · ${current.surahNameArabic}`;
+    const tag = `▪ ${current.surahNameTransliteration} · ${current.surahId}:${current.ayahId} · ${current.surahNameArabic}`;
     drawOpticalText(ctx, tag, centerX, metaY, "rgba(255, 255, 255, 0.84)", true);
   } else {
     ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
@@ -537,18 +525,11 @@ export function renderPresentationToCanvas(
     const headerLeft = `Surah ${current.surahNameTransliteration} · ${current.surahId}:${current.ayahId}`;
     ctx.fillText(headerLeft, 84, 62);
 
-    if (state.isHoldingLastConfirmed || state.runtimeState === "RESYNCHRONIZING") {
-      ctx.textAlign = "right";
-      ctx.fillStyle = RUYAH_PALETTE.secondaryText;
-      ctx.font = `500 22px ${RUYAH_TYPOGRAPHY.latinFontFamily}`;
-      ctx.fillText("Holding verified ayah · Listening…", dims.width - 62, 62);
-    } else {
-      ctx.direction = "rtl";
-      ctx.textAlign = "right";
-      ctx.font = `400 34px ${RUYAH_TYPOGRAPHY.arabicFontFamily}`;
-      ctx.fillStyle = RUYAH_PALETTE.primaryText;
-      ctx.fillText(current.surahNameArabic, dims.width - 62, 60);
-    }
+    ctx.direction = "rtl";
+    ctx.textAlign = "right";
+    ctx.font = `400 34px ${RUYAH_TYPOGRAPHY.arabicFontFamily}`;
+    ctx.fillStyle = RUYAH_PALETTE.primaryText;
+    ctx.fillText(current.surahNameArabic, dims.width - 62, 60);
   }
   ctx.restore();
 

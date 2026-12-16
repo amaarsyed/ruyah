@@ -1,4 +1,4 @@
-import { BrowserMicController } from "@ruyah/audio";
+import { BrowserMicController, type PreparedBrowserMic } from "@ruyah/audio";
 import {
   DEFAULT_COMFORT_SETTINGS,
   type CanonicalAyahView,
@@ -20,6 +20,12 @@ import {
 import { RecitationRuntimeOrchestrator } from "@ruyah/runtime";
 import { TelemetryCollector, type TelemetrySnapshot } from "@ruyah/telemetry";
 import { create } from "zustand";
+import {
+  pulseDemoVoiceEnergy,
+  pushLiveMicDbfs,
+  resetLiveAudioEnergy,
+  setDemoAudioEnergyState,
+} from "../audio/live-audio-level";
 import { DEMO_TRACES } from "../demo-traces";
 import { fetchWordInsights, getCachedWordInsights } from "../services/quran-foundation";
 
@@ -193,7 +199,11 @@ export interface RuyahStore {
   } | null;
 
   bootstrapQuran: () => Promise<void>;
-  startSession: (targetSurface: Exclude<ViewSurface, "onboarding">) => Promise<void>;
+  startSession: (
+    targetSurface: Exclude<ViewSurface, "onboarding">,
+    preparedMicOverride?: PreparedBrowserMic | null,
+  ) => Promise<void>;
+  ensureMicRunning: () => Promise<void>;
   pauseSession: () => void;
   resumeSession: () => void;
   stepPlayback: () => void;
@@ -228,6 +238,7 @@ let unsubState: (() => void) | null = null;
 let unsubEvents: (() => void) | null = null;
 const telemetryCollector = new TelemetryCollector(500);
 let frameSampleCounter = 0;
+let lastAudioEventUiSyncMs = 0;
 
 function prefersReducedMotion(): boolean {
   if (typeof window === "undefined" || !window.matchMedia) return false;
@@ -388,12 +399,16 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
     }
   },
 
-  startSession: async (targetSurface) => {
+  startSession: async (targetSurface, preparedMicOverride) => {
     const { inferenceSource, selectedTraceId: initialTraceId, demoMuted } = get();
     // Prepare AudioContext + getUserMedia synchronously inside the user's tap gesture
     // before any async dataset/ONNX awaits expire transient user activation.
     const preparedMic =
-      inferenceSource === "browser-worker" ? BrowserMicController.prepare() : null;
+      preparedMicOverride !== undefined
+        ? preparedMicOverride
+        : inferenceSource === "browser-worker"
+          ? BrowserMicController.prepare()
+          : null;
     // Also prepare audible QUL demo recitation audio synchronously inside the tap gesture
     // so Safari / visionOS / Meta Quest autoplay policies allow instant playback.
     const demoTracePreview =
@@ -482,6 +497,18 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
     });
     unsubEvents = orchestrator.subscribeEvents((ev) => {
       telemetryCollector.recordEvent(ev);
+      if (ev.type === "WordAdvanced" || ev.type === "VerseChanged") {
+        if (get().inferenceSource === "demo-playback") {
+          pulseDemoVoiceEnergy();
+        }
+      }
+      if (ev.type === "AudioFrameReceived") {
+        // Never trigger 24 Hz React/Zustand churn when Developer Inspector is closed
+        if (!get().inspectorOpen) return;
+        const now = performance.now();
+        if (now - lastAudioEventUiSyncMs < 250) return;
+        lastAudioEventUiSyncMs = now;
+      }
       set((s) => ({
         recentEvents: [...s.recentEvents.slice(-199), ev],
         telemetry: telemetryCollector.getSnapshot(),
@@ -502,12 +529,15 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
         demoAudio = preparedDemoAudio;
         demoAudio.currentTime = 0;
         demoAudio.muted = get().demoMuted;
+        demoAudio.onended = () => setDemoAudioEnergyState(false);
+        setDemoAudioEnergyState(true);
         void demoAudio.play().catch(() => {});
       }
 
       if (inferenceSource === "browser-worker") {
         micController = new BrowserMicController({
           onFrame: (frame, stats) => {
+            pushLiveMicDbfs(frame.rmsDbfs);
             orchestrator?.pushAudioFrame(frame.samples, frame.sampleRate, {
               rmsDbfs: frame.rmsDbfs,
               queueDepth: stats.depth,
@@ -520,14 +550,14 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
               orchestrator?.ingestEvent({
                 type: "TrackingLost",
                 sequence: Date.now(),
-                timestampMs: performance.now(),
+                timestampMs: Date.now(),
                 reason: "mic_interrupted",
               });
             } else if (micState === "error" && reason) {
               orchestrator?.ingestEvent({
                 type: "RuntimeError",
                 sequence: Date.now(),
-                timestampMs: performance.now(),
+                timestampMs: Date.now(),
                 code: "MIC_ERROR",
                 message: reason,
                 recoverable: true,
@@ -549,15 +579,21 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
     }
   },
 
+  ensureMicRunning: async () => {
+    await micController?.ensureRunning();
+  },
+
   pauseSession: () => {
     micController?.pause();
     demoAudio?.pause();
+    setDemoAudioEnergyState(false);
     orchestrator?.pause();
   },
 
   resumeSession: () => {
     micController?.resume();
     if (demoAudio && demoAudio.paused && !demoAudio.ended) {
+      setDemoAudioEnergyState(true);
       void demoAudio.play().catch(() => {});
     }
     orchestrator?.resume();
@@ -568,6 +604,7 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
   },
 
   exitSession: async () => {
+    resetLiveAudioEnergy();
     if (demoAudio) {
       demoAudio.pause();
       demoAudio.src = "";
