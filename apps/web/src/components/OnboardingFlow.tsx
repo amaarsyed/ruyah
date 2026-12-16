@@ -9,7 +9,7 @@ import { LivingPixelMark } from "./LivingPixelMark";
 
 export interface OnboardingFlowProps {
   readonly platform?: SpatialPlatform;
-  readonly onEnterXr: (kind: "ar" | "vr") => Promise<void>;
+  readonly onEnterXr: (kind: "ar" | "vr", sourceOverride?: InferenceSource) => Promise<void>;
   readonly onEnterDesktop: () => Promise<void>;
 }
 
@@ -141,8 +141,8 @@ export function OnboardingFlow({
   };
 
   const handleTryDemo = async () => {
-    setInferenceSource("demo-playback");
-    await launch(() => onEnterXr("vr"));
+    // One-shot demo launch: never overwrite the user's live microphone recognition preference
+    await launch(() => onEnterXr("vr", "demo-playback"));
   };
 
   const sourceSummary =

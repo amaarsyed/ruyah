@@ -70,9 +70,9 @@ function loadPersistedSettings(): PersistedSettings {
     }
     if (
       parsed.inferenceSource === "browser-worker" ||
-      parsed.inferenceSource === "companion-ws" ||
-      parsed.inferenceSource === "demo-playback"
+      parsed.inferenceSource === "companion-ws"
     ) {
+      // Never restore "demo-playback" from storage so normal launches always use live recognition
       out.inferenceSource = parsed.inferenceSource;
     }
     if (parsed.tilawaTier === "lite" || parsed.tilawaTier === "full") {
@@ -142,7 +142,9 @@ function savePersistedSettings(state: RuyahStore): void {
       mode: state.presentation.mode,
       displayPreference: state.presentation.displayPreference,
       translationId: state.presentation.translationId,
-      inferenceSource: state.inferenceSource,
+      // Never persist transient demo-playback as the user's permanent recognition source
+      inferenceSource:
+        state.inferenceSource === "demo-playback" ? "browser-worker" : state.inferenceSource,
       tilawaTier: state.tilawaTier,
       companionUrl: state.companionUrl,
       selectedTraceId: state.selectedTraceId,
@@ -158,6 +160,7 @@ function savePersistedSettings(state: RuyahStore): void {
 export interface RuyahStore {
   surface: ViewSurface;
   inferenceSource: InferenceSource;
+  activeSessionSource: InferenceSource;
   tilawaTier: TilawaTier;
   companionUrl: string;
   selectedTraceId: string;
@@ -202,6 +205,7 @@ export interface RuyahStore {
   startSession: (
     targetSurface: Exclude<ViewSurface, "onboarding">,
     preparedMicOverride?: PreparedBrowserMic | null,
+    sourceOverride?: InferenceSource,
   ) => Promise<void>;
   ensureMicRunning: () => Promise<void>;
   pauseSession: () => void;
@@ -262,6 +266,7 @@ const persisted = loadPersistedSettings();
 export const useRuyahStore = create<RuyahStore>((set, get) => ({
   surface: "onboarding",
   inferenceSource: persisted.inferenceSource ?? "browser-worker",
+  activeSessionSource: persisted.inferenceSource ?? "browser-worker",
   tilawaTier: persisted.tilawaTier ?? "lite",
   companionUrl: persisted.companionUrl ?? "ws://localhost:8787",
   selectedTraceId: persisted.selectedTraceId ?? DEMO_TRACES[0]!.id,
@@ -399,20 +404,21 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
     }
   },
 
-  startSession: async (targetSurface, preparedMicOverride) => {
-    const { inferenceSource, selectedTraceId: initialTraceId, demoMuted } = get();
+  startSession: async (targetSurface, preparedMicOverride, sourceOverride) => {
+    const { inferenceSource: configuredSource, selectedTraceId: initialTraceId, demoMuted } = get();
+    const effectiveSource = sourceOverride ?? configuredSource;
     // Prepare AudioContext + getUserMedia synchronously inside the user's tap gesture
     // before any async dataset/ONNX awaits expire transient user activation.
     const preparedMic =
       preparedMicOverride !== undefined
         ? preparedMicOverride
-        : inferenceSource === "browser-worker"
+        : effectiveSource === "browser-worker"
           ? BrowserMicController.prepare()
           : null;
     // Also prepare audible QUL demo recitation audio synchronously inside the tap gesture
     // so Safari / visionOS / Meta Quest autoplay policies allow instant playback.
     const demoTracePreview =
-      inferenceSource === "demo-playback"
+      effectiveSource === "demo-playback"
         ? (DEMO_TRACES.find((t) => t.id === initialTraceId) ?? DEMO_TRACES[0]!)
         : null;
     const preparedDemoAudio =
@@ -440,11 +446,11 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
       let adapter: RecognitionAdapter;
       activePlayback = null;
 
-      if (inferenceSource === "demo-playback") {
+      if (effectiveSource === "demo-playback") {
         const trace = DEMO_TRACES.find((t) => t.id === selectedTraceId) ?? DEMO_TRACES[0]!;
         activePlayback = new RecordedPlaybackAdapter(trace);
         adapter = activePlayback;
-      } else if (inferenceSource === "companion-ws") {
+      } else if (effectiveSource === "companion-ws") {
         adapter = new CompanionWsAdapter({ url: companionUrl });
       } else {
         adapter = new TilawaWebWorkerAdapter({
@@ -498,7 +504,7 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
     unsubEvents = orchestrator.subscribeEvents((ev) => {
       telemetryCollector.recordEvent(ev);
       if (ev.type === "WordAdvanced" || ev.type === "VerseChanged") {
-        if (get().inferenceSource === "demo-playback") {
+        if (get().activeSessionSource === "demo-playback") {
           pulseDemoVoiceEnergy();
         }
       }
@@ -515,7 +521,12 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
       }));
     });
 
-    set({ surface: targetSurface, loadingProgress: null, recentEvents: [] });
+    set({
+      surface: targetSurface,
+      activeSessionSource: effectiveSource,
+      loadingProgress: null,
+      recentEvents: [],
+    });
 
       await orchestrator.initialize((progress) => {
         set({ loadingProgress: progress });
@@ -534,7 +545,7 @@ export const useRuyahStore = create<RuyahStore>((set, get) => ({
         void demoAudio.play().catch(() => {});
       }
 
-      if (inferenceSource === "browser-worker") {
+      if (effectiveSource === "browser-worker") {
         micController = new BrowserMicController({
           onFrame: (frame, stats) => {
             pushLiveMicDbfs(frame.rmsDbfs);

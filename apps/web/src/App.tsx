@@ -11,7 +11,7 @@ import { useXrCapabilities } from "./hooks/useXrCapabilities";
 import { createRenderer, type RuyahRenderer } from "./launch/canvas";
 import { LaunchSplash } from "./launch/LaunchSplash";
 import { GRID_H, GRID_W, INTRO_END } from "./launch/ruyah";
-import { useRuyahStore } from "./store/useRuyahStore";
+import { useRuyahStore, type InferenceSource } from "./store/useRuyahStore";
 import "./styles/ruyah.css";
 
 const xrStore = createXRStore({ emulate: false });
@@ -23,7 +23,7 @@ const XR_REDUCED_MOTION_HOLD = 1.0;
 export function App() {
   const {
     surface,
-    inferenceSource,
+    activeSessionSource,
     demoMuted,
     comfort,
     enableSanctuary,
@@ -170,10 +170,10 @@ export function App() {
     [ensureMicRunning],
   );
 
-  const handleEnterXr = async (kind: "ar" | "vr") => {
+  const handleEnterXr = async (kind: "ar" | "vr", sourceOverride?: InferenceSource) => {
     setPendingXrEntry(null);
     // Skip 3D splash for audible QUL demo playback so word #1 syncs immediately with audio at t=0
-    const currentSource = useRuyahStore.getState().inferenceSource;
+    const currentSource = sourceOverride ?? useRuyahStore.getState().inferenceSource;
     const isDemo = currentSource === "demo-playback";
     setXrSplashDone(isDemo);
 
@@ -194,7 +194,7 @@ export function App() {
       }
     }
 
-    const sessionPromise = startSession("spatial-xr", preparedMic);
+    const sessionPromise = startSession("spatial-xr", preparedMic, currentSource);
 
     if (preparedMic && !micAlreadyGranted) {
       // Wait for user to allow microphone in 2D browser before entering Quest immersive mode
@@ -313,7 +313,7 @@ export function App() {
               Pause
             </button>
           )}
-          {inferenceSource === "demo-playback" && (
+          {activeSessionSource === "demo-playback" && (
             <button type="button" className="chrome-btn" onClick={toggleDemoMuted}>
               {demoMuted ? "Unmute" : "Mute"}
             </button>
